@@ -1,0 +1,33 @@
+baseline-01
+== Physical Plan ==
+Execute InsertIntoHadoopFsRelationCommand (19)
++- WriteFiles (18)
+   +- Union (17)
+      :- * Project (4)
+      :  +- * Filter (3)
+      :     +- * ColumnarToRow (2)
+      :        +- Scan parquet  (1)
+      :- * Project (8)
+      :  +- * Filter (7)
+      :     +- * ColumnarToRow (6)
+      :        +- Scan parquet  (5)
+      :- * Project (12)
+      :  +- * Filter (11)
+      :     +- * ColumnarToRow (10)
+      :        +- Scan parquet  (9)
+      +- * Project (16)
+         +- * Filter (15)
+            +- * ColumnarToRow (14)
+               +- Scan parquet  (13)
+
+candidate-01
+== Physical Plan ==
+Execute InsertIntoHadoopFsRelationCommand (8)
++- WriteFiles (7)
+   +- * Project (6)
+      +- * Generate (5)
+         +- * Project (4)
+            +- * Filter (3)
+               +- * ColumnarToRow (2)
+                  +- Scan parquet  (1)
+

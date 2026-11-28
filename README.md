@@ -200,6 +200,13 @@ python .github/scripts/run_dev_pipeline.py --start-layer staging \
   --dates 2026-01-01 --run-root /tmp/dat535-dev-preview --dry-run
 ```
 
+## Performance
+
+Measured Gold optimisations, before/after timings, output-equivalence checks and
+reproduction commands are recorded in the [performance report](docs/performance/2026-11-28/REPORT.md).
+The study uses fixed Silver inputs and covers one-day and five-date cohorts;
+it does not measure the full 53-date pipeline.
+
 ## Tests
 
 ```bash
