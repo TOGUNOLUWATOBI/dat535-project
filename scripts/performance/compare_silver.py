@@ -6,6 +6,7 @@ from datetime import date
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import pyarrow.parquet as pq
 
@@ -61,6 +62,7 @@ def main():
             and report['same_input_selection'] and report['same_manifest_schemas']
             and before['output_table_rows'] == after['output_table_rows'])
     for name, expected_count in before['output_table_rows'].items():
+        print(f'Comparing {name} ({expected_count:,} baseline rows)', file=sys.stderr, flush=True)
         a, b = rows(args.baseline / name), rows(args.candidate / name)
         schema_equal = same_file_schemas(args.baseline / name, args.candidate / name)
         equal = schema_equal and a == b and sum(a.values()) == expected_count

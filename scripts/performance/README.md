@@ -9,6 +9,7 @@ benchmark directories outside the published data trees:
 ```bash
 ~/spark-env/bin/python scripts/performance/run_silver_study.py \
   /srv/dat535/benchmarks/2026-11-28-silver \
+  --baseline-revision 3bd4f77 --candidate-revision 159782b \
   --dates 2026-11-19 --repetitions 3
 ```
 
@@ -44,6 +45,9 @@ checks duplicate multiplicities and file/manifest schemas, and compares input
 selection, daily quality summaries and quality reports. Only the quality-report
 generation timestamp and summary-row ordering are normalized. Do not substitute
 the Gold comparator: its array normalization is broader.
+
+Use a new root for a different cohort. The additional runtime source hash omits
+macOS `._` transfer metadata if present.
 
 ## Gold
 

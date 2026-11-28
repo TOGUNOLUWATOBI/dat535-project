@@ -1,0 +1,11 @@
+{
+  "measurement": "candidate-01",
+  "dates": ["2026-11-19"],
+  "source": "/srv/dat535/benchmarks/2026-11-28-silver/candidate-01/spark-events",
+  "metric": "BroadcastExchange/data size",
+  "method": "Discover data-size accumulator IDs in SQL sparkPlanInfo trees; use their latest SparkListenerDriverAccumUpdates values.",
+  "observations": 27,
+  "minimum_bytes": 67109872,
+  "maximum_bytes": 67109872,
+  "interpretation": "Spark relation-size metrics, not the sum of simultaneously resident allocations or the serialized selection JSON size."
+}

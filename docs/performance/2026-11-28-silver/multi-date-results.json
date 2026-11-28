@@ -1,0 +1,846 @@
+{
+  "runs": {
+    "baseline": [
+      {
+        "status": "complete",
+        "revision": "3bd4f77",
+        "silver_code_sha256": "f34e769906a4a074df2f3699465cb6e6d85746c30004b4eb2953e5189fb58c5b",
+        "runtime_silver_code_sha256": "f34e769906a4a074df2f3699465cb6e6d85746c30004b4eb2953e5189fb58c5b",
+        "dates": [
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/baseline-01/time.txt",
+          "/home/ubuntu/spark-env/bin/spark-submit",
+          "--master",
+          "local[1]",
+          "--driver-memory",
+          "2g",
+          "--conf",
+          "spark.sql.autoBroadcastJoinThreshold=-1",
+          "--conf",
+          "spark.sql.inMemoryColumnarStorage.batchSize=1",
+          "--conf",
+          "spark.sql.files.maxPartitionBytes=16777216",
+          "--conf",
+          "spark.sql.adaptive.coalescePartitions.enabled=false",
+          "--conf",
+          "spark.eventLog.enabled=true",
+          "--conf",
+          "spark.eventLog.compress=false",
+          "--conf",
+          "spark.eventLog.rolling.enabled=false",
+          "--conf",
+          "spark.eventLog.dir=file:///srv/dat535/benchmarks/2026-11-28-silver/multi-date/baseline-01/spark-events",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/baseline-01/launch_silver.py",
+          "--dates",
+          "2026-01-01,2026-03-01,2026-06-01,2026-09-01,2026-11-19",
+          "--shuffle-partitions",
+          "4",
+          "--staging-runs-dir",
+          "/srv/dat535/data/staging/netex/kol/runs",
+          "--siri-et-dir",
+          "/srv/dat535/data/bronze/siri_et/kol",
+          "--output-dir",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/baseline-01/silver"
+        ],
+        "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "pyspark": "4.2.0",
+        "started_at_utc": "2026-11-28T16:49:10.374638+00:00",
+        "rss_definition": "Sampled sum of process-group RSS; shared pages may count more than once.",
+        "returncode": 0,
+        "elapsed_sec": 270.646,
+        "sampled_peak_process_group_rss_kib": 3099512,
+        "gate_status": "passed",
+        "table_rows": {
+          "lines": 1620,
+          "routes": 8322,
+          "journey_patterns": 8322,
+          "journey_pattern_stops": 171354,
+          "journeys": 81262,
+          "service_calendar": 1554,
+          "journey_service_dates": 81262,
+          "netex_stop_calls": 572428,
+          "siri_et_stop_calls": 534465,
+          "reconciled_stop_calls": 705688
+        },
+        "input_selection": {
+          "provider": "KOL",
+          "requested_dates": [
+            "2026-01-01",
+            "2026-03-01",
+            "2026-06-01",
+            "2026-09-01",
+            "2026-11-19"
+          ],
+          "selected_staging_runs": [
+            "batch-2026-q1",
+            "batch-2026-q2",
+            "batch-2026-q3",
+            "batch-2026-q4"
+          ],
+          "ignored_run_dirs": [
+            "diagnostic-2026-03-29-cache1"
+          ],
+          "siri_parquet_files": [
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-19.parquet"
+          ],
+          "records": [
+            {
+              "operating_date": "2026-01-01",
+              "snapshot_date": "2026-01-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-01-01:g1767310476175312:916d4e50da21",
+              "source_generation": "1767310476175312",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-01/kol_2026-01-01.zip",
+              "source_zip_sha256": "916d4e50da21087f497237a69bb0c3962eaf7f15776cd15bda82fa4d09018205",
+              "publication_date": "2026-01-01T23:34:36.184000+00:00",
+              "xml_publication_timestamp": "2026-01-02T00:24:44.224",
+              "staging_run": "batch-2026-q1",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q1",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-01.parquet",
+              "siri_source_sha256": "5110724e35e10a8725a3ab7d40eaae71dfbab4c3b33c2a570f9ca0a9c034eae2",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-03-01",
+              "snapshot_date": "2026-03-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-03-01:g1771888378497139:65ed97454e1d",
+              "source_generation": "1771888378497139",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-03/kol_2026-03-01.zip",
+              "source_zip_sha256": "65ed97454e1dcbe984d21b8c3213b33a98e432c0b522d1de466f5ec33eaa5e8f",
+              "publication_date": "2026-02-23T23:12:58.503000+00:00",
+              "xml_publication_timestamp": "2026-02-23T23:52:56.993",
+              "staging_run": "batch-2026-q1",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q1",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-01.parquet",
+              "siri_source_sha256": "13e9a4f2f8f2b64a5cccd09d3189e24de710550c325eb3ddb358bf0a36ac768e",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-06-01",
+              "snapshot_date": "2026-06-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-06-01:g1780353456927880:7f20748fb9d9",
+              "source_generation": "1780353456927880",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-06/kol_2026-06-01.zip",
+              "source_zip_sha256": "7f20748fb9d90d9ebbe6842a938aac2c23bc353ce8763c1a04a310d9111447b2",
+              "publication_date": "2026-06-01T22:37:36.935000+00:00",
+              "xml_publication_timestamp": "2026-06-02T00:24:27.651",
+              "staging_run": "batch-2026-q2",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q2",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-01.parquet",
+              "siri_source_sha256": "e387d3585b5085d86e742394da519059f06135e4335bcef32a6e637341849e74",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-09-01",
+              "snapshot_date": "2026-09-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-09-01:g1788301608450892:813b869d2ade",
+              "source_generation": "1788301608450892",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-09/kol_2026-09-01.zip",
+              "source_zip_sha256": "813b869d2adef50fe2f120b8cd66e85708efdb5e1a60d4593f9d3d2bc284b317",
+              "publication_date": "2026-09-01T22:26:48.459000+00:00",
+              "xml_publication_timestamp": "2026-09-02T00:12:23.293",
+              "staging_run": "batch-2026-q3",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q3",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-01.parquet",
+              "siri_source_sha256": "890804f5ddd4f5fde2328758dcae7a91db13618f1c47acbe6808e52c893c1e0c",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-11-19",
+              "snapshot_date": "2026-11-19",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-11-19:g1795128750001080:81845574da9f",
+              "source_generation": "1795128750001080",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-11/kol_2026-11-19.zip",
+              "source_zip_sha256": "81845574da9fa93b7732004e73811820775cf7df67abc20b5c0e214fc4f4387f",
+              "publication_date": "2026-11-19T22:52:30.012000+00:00",
+              "xml_publication_timestamp": "2026-11-19T23:47:06.608",
+              "staging_run": "batch-2026-q4",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q4",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-19.parquet",
+              "siri_source_sha256": "2b7cb6cd5a6275d5a4c6b7d1207daf4c7a60d1bab396e3cd5aca44da435126f3",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            }
+          ],
+          "hard_failures": [],
+          "warnings": []
+        },
+        "measurement_name": "baseline-01",
+        "spark_metrics": {
+          "jobs": 217,
+          "tasks": 988,
+          "executor_run_ms": 238943,
+          "jvm_gc_ms": 3145,
+          "input_bytes": 39357402,
+          "shuffle_read_bytes": 3893893611,
+          "shuffle_write_bytes": 3729250701,
+          "disk_spill_bytes": 842423861
+        },
+        "table_timings": [
+          {
+            "table": "lines",
+            "seconds": 4.380626074038446,
+            "rows": 1620
+          },
+          {
+            "table": "routes",
+            "seconds": 2.964031295850873,
+            "rows": 8322
+          },
+          {
+            "table": "journey_patterns",
+            "seconds": 4.3755055805668235,
+            "rows": 8322
+          },
+          {
+            "table": "journey_pattern_stops",
+            "seconds": 24.192355601117015,
+            "rows": 171354
+          },
+          {
+            "table": "journeys",
+            "seconds": 16.484599819406867,
+            "rows": 81262
+          },
+          {
+            "table": "service_calendar",
+            "seconds": 6.927575083449483,
+            "rows": 1554
+          },
+          {
+            "table": "journey_service_dates",
+            "seconds": 5.583386771380901,
+            "rows": 81262
+          },
+          {
+            "table": "netex_stop_calls",
+            "seconds": 88.3887302596122,
+            "rows": 572428
+          },
+          {
+            "table": "siri_et_stop_calls",
+            "seconds": 23.130737411789596,
+            "rows": 534465
+          },
+          {
+            "table": "reconciled_stop_calls",
+            "seconds": 69.44868410099298,
+            "rows": 705688
+          }
+        ],
+        "initial_physical_plan_nodes": {
+          "journey_pattern_stops": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 11,
+            "Exchange ": 25
+          },
+          "journey_patterns": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 2,
+            "Exchange ": 6
+          },
+          "journey_service_dates": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 4,
+            "Exchange ": 11
+          },
+          "journeys": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 3,
+            "Exchange ": 9
+          },
+          "lines": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 1,
+            "Exchange ": 3
+          },
+          "netex_stop_calls": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 3,
+            "Exchange ": 8
+          },
+          "reconciled_stop_calls": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 45,
+            "Exchange ": 148
+          },
+          "routes": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 2,
+            "Exchange ": 6
+          },
+          "service_calendar": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 14,
+            "Exchange ": 37
+          },
+          "siri_et_stop_calls": {
+            "BroadcastHashJoin": 0,
+            "SortMergeJoin": 1,
+            "Exchange ": 9
+          }
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "status": "complete",
+        "revision": "3bd4f77-plus-date-broadcasts",
+        "silver_code_sha256": "87071b718a85077bc8ff42bc6b637d37922d0e04fb9cb9c89e68c1238ed6731e",
+        "runtime_silver_code_sha256": "6198e3b362f49b9fe23c2c5bc6520a3c851a35d0607c63a191c2a9c497c5d6a0",
+        "dates": [
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/candidate-01/time.txt",
+          "/home/ubuntu/spark-env/bin/spark-submit",
+          "--master",
+          "local[1]",
+          "--driver-memory",
+          "2g",
+          "--conf",
+          "spark.sql.autoBroadcastJoinThreshold=-1",
+          "--conf",
+          "spark.sql.inMemoryColumnarStorage.batchSize=1",
+          "--conf",
+          "spark.sql.files.maxPartitionBytes=16777216",
+          "--conf",
+          "spark.sql.adaptive.coalescePartitions.enabled=false",
+          "--conf",
+          "spark.eventLog.enabled=true",
+          "--conf",
+          "spark.eventLog.compress=false",
+          "--conf",
+          "spark.eventLog.rolling.enabled=false",
+          "--conf",
+          "spark.eventLog.dir=file:///srv/dat535/benchmarks/2026-11-28-silver/multi-date/candidate-01/spark-events",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/candidate-01/launch_silver.py",
+          "--dates",
+          "2026-01-01,2026-03-01,2026-06-01,2026-09-01,2026-11-19",
+          "--shuffle-partitions",
+          "4",
+          "--staging-runs-dir",
+          "/srv/dat535/data/staging/netex/kol/runs",
+          "--siri-et-dir",
+          "/srv/dat535/data/bronze/siri_et/kol",
+          "--output-dir",
+          "/srv/dat535/benchmarks/2026-11-28-silver/multi-date/candidate-01/silver"
+        ],
+        "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "pyspark": "4.2.0",
+        "started_at_utc": "2026-11-28T16:53:41.157997+00:00",
+        "rss_definition": "Sampled sum of process-group RSS; shared pages may count more than once.",
+        "returncode": 0,
+        "elapsed_sec": 208.218,
+        "sampled_peak_process_group_rss_kib": 3311352,
+        "gate_status": "passed",
+        "table_rows": {
+          "lines": 1620,
+          "routes": 8322,
+          "journey_patterns": 8322,
+          "journey_pattern_stops": 171354,
+          "journeys": 81262,
+          "service_calendar": 1554,
+          "journey_service_dates": 81262,
+          "netex_stop_calls": 572428,
+          "siri_et_stop_calls": 534465,
+          "reconciled_stop_calls": 705688
+        },
+        "input_selection": {
+          "provider": "KOL",
+          "requested_dates": [
+            "2026-01-01",
+            "2026-03-01",
+            "2026-06-01",
+            "2026-09-01",
+            "2026-11-19"
+          ],
+          "selected_staging_runs": [
+            "batch-2026-q1",
+            "batch-2026-q2",
+            "batch-2026-q3",
+            "batch-2026-q4"
+          ],
+          "ignored_run_dirs": [
+            "diagnostic-2026-03-29-cache1"
+          ],
+          "siri_parquet_files": [
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-02/kol_2026-02-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-04/kol_2026-04-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-05/kol_2026-05-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-07/kol_2026-07-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-08/kol_2026-08-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-22.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-10/kol_2026-10-29.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-01.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-08.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-15.parquet",
+            "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-19.parquet"
+          ],
+          "records": [
+            {
+              "operating_date": "2026-01-01",
+              "snapshot_date": "2026-01-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-01-01:g1767310476175312:916d4e50da21",
+              "source_generation": "1767310476175312",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-01/kol_2026-01-01.zip",
+              "source_zip_sha256": "916d4e50da21087f497237a69bb0c3962eaf7f15776cd15bda82fa4d09018205",
+              "publication_date": "2026-01-01T23:34:36.184000+00:00",
+              "xml_publication_timestamp": "2026-01-02T00:24:44.224",
+              "staging_run": "batch-2026-q1",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q1",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-01/kol_2026-01-01.parquet",
+              "siri_source_sha256": "5110724e35e10a8725a3ab7d40eaae71dfbab4c3b33c2a570f9ca0a9c034eae2",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-03-01",
+              "snapshot_date": "2026-03-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-03-01:g1771888378497139:65ed97454e1d",
+              "source_generation": "1771888378497139",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-03/kol_2026-03-01.zip",
+              "source_zip_sha256": "65ed97454e1dcbe984d21b8c3213b33a98e432c0b522d1de466f5ec33eaa5e8f",
+              "publication_date": "2026-02-23T23:12:58.503000+00:00",
+              "xml_publication_timestamp": "2026-02-23T23:52:56.993",
+              "staging_run": "batch-2026-q1",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q1",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-03/kol_2026-03-01.parquet",
+              "siri_source_sha256": "13e9a4f2f8f2b64a5cccd09d3189e24de710550c325eb3ddb358bf0a36ac768e",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-06-01",
+              "snapshot_date": "2026-06-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-06-01:g1780353456927880:7f20748fb9d9",
+              "source_generation": "1780353456927880",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-06/kol_2026-06-01.zip",
+              "source_zip_sha256": "7f20748fb9d90d9ebbe6842a938aac2c23bc353ce8763c1a04a310d9111447b2",
+              "publication_date": "2026-06-01T22:37:36.935000+00:00",
+              "xml_publication_timestamp": "2026-06-02T00:24:27.651",
+              "staging_run": "batch-2026-q2",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q2",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-06/kol_2026-06-01.parquet",
+              "siri_source_sha256": "e387d3585b5085d86e742394da519059f06135e4335bcef32a6e637341849e74",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-09-01",
+              "snapshot_date": "2026-09-01",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-09-01:g1788301608450892:813b869d2ade",
+              "source_generation": "1788301608450892",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-09/kol_2026-09-01.zip",
+              "source_zip_sha256": "813b869d2adef50fe2f120b8cd66e85708efdb5e1a60d4593f9d3d2bc284b317",
+              "publication_date": "2026-09-01T22:26:48.459000+00:00",
+              "xml_publication_timestamp": "2026-09-02T00:12:23.293",
+              "staging_run": "batch-2026-q3",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q3",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-09/kol_2026-09-01.parquet",
+              "siri_source_sha256": "890804f5ddd4f5fde2328758dcae7a91db13618f1c47acbe6808e52c893c1e0c",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            },
+            {
+              "operating_date": "2026-11-19",
+              "snapshot_date": "2026-11-19",
+              "provider": "KOL",
+              "publication_id": "KOL:2026-11-19:g1795128750001080:81845574da9f",
+              "source_generation": "1795128750001080",
+              "source_zip": "/srv/dat535/data/bronze/netex/kol/2026-11/kol_2026-11-19.zip",
+              "source_zip_sha256": "81845574da9fa93b7732004e73811820775cf7df67abc20b5c0e214fc4f4387f",
+              "publication_date": "2026-11-19T22:52:30.012000+00:00",
+              "xml_publication_timestamp": "2026-11-19T23:47:06.608",
+              "staging_run": "batch-2026-q4",
+              "staging_run_dir": "/srv/dat535/data/staging/netex/kol/runs/batch-2026-q4",
+              "siri_source_file": "/srv/dat535/data/bronze/siri_et/kol/2026-11/kol_2026-11-19.parquet",
+              "siri_source_sha256": "2b7cb6cd5a6275d5a4c6b7d1207daf4c7a60d1bab396e3cd5aca44da435126f3",
+              "siri_file_available": true,
+              "selection_status": "selected_verified",
+              "issue_codes": []
+            }
+          ],
+          "hard_failures": [],
+          "warnings": []
+        },
+        "measurement_name": "candidate-01",
+        "spark_metrics": {
+          "jobs": 193,
+          "tasks": 949,
+          "executor_run_ms": 178020,
+          "jvm_gc_ms": 2775,
+          "input_bytes": 41722706,
+          "shuffle_read_bytes": 2437431060,
+          "shuffle_write_bytes": 2284373232,
+          "disk_spill_bytes": 0
+        },
+        "table_timings": [
+          {
+            "table": "lines",
+            "seconds": 3.5971637312322855,
+            "rows": 1620
+          },
+          {
+            "table": "routes",
+            "seconds": 2.818166732788086,
+            "rows": 8322
+          },
+          {
+            "table": "journey_patterns",
+            "seconds": 3.024243383668363,
+            "rows": 8322
+          },
+          {
+            "table": "journey_pattern_stops",
+            "seconds": 15.139658816158772,
+            "rows": 171354
+          },
+          {
+            "table": "journeys",
+            "seconds": 12.543246166780591,
+            "rows": 81262
+          },
+          {
+            "table": "service_calendar",
+            "seconds": 6.306715474463999,
+            "rows": 1554
+          },
+          {
+            "table": "journey_service_dates",
+            "seconds": 5.669691079296172,
+            "rows": 81262
+          },
+          {
+            "table": "netex_stop_calls",
+            "seconds": 45.08270939718932,
+            "rows": 572428
+          },
+          {
+            "table": "siri_et_stop_calls",
+            "seconds": 20.94693060684949,
+            "rows": 534465
+          },
+          {
+            "table": "reconciled_stop_calls",
+            "seconds": 69.66643553692847,
+            "rows": 705688
+          }
+        ],
+        "initial_physical_plan_nodes": {
+          "journey_pattern_stops": {
+            "BroadcastHashJoin": 6,
+            "SortMergeJoin": 5,
+            "Exchange ": 19
+          },
+          "journey_patterns": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 1,
+            "Exchange ": 5
+          },
+          "journey_service_dates": {
+            "BroadcastHashJoin": 2,
+            "SortMergeJoin": 2,
+            "Exchange ": 9
+          },
+          "journeys": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 2,
+            "Exchange ": 8
+          },
+          "lines": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 0,
+            "Exchange ": 2
+          },
+          "netex_stop_calls": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 2,
+            "Exchange ": 7
+          },
+          "reconciled_stop_calls": {
+            "BroadcastHashJoin": 10,
+            "SortMergeJoin": 35,
+            "Exchange ": 136
+          },
+          "routes": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 1,
+            "Exchange ": 5
+          },
+          "service_calendar": {
+            "BroadcastHashJoin": 8,
+            "SortMergeJoin": 6,
+            "Exchange ": 29
+          },
+          "siri_et_stop_calls": {
+            "BroadcastHashJoin": 1,
+            "SortMergeJoin": 0,
+            "Exchange ": 8
+          }
+        }
+      }
+    ]
+  },
+  "comparison_files": {
+    "comparison-01.json": {
+      "baseline_gate": "passed",
+      "candidate_gate": "passed",
+      "same_input_selection": true,
+      "same_manifest_schemas": true,
+      "normalization": "No columns excluded; array order preserved; SHA-256 row multisets.",
+      "tables": {
+        "lines": {
+          "baseline_rows": 1620,
+          "candidate_rows": 1620,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "routes": {
+          "baseline_rows": 8322,
+          "candidate_rows": 8322,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "journey_patterns": {
+          "baseline_rows": 8322,
+          "candidate_rows": 8322,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "journey_pattern_stops": {
+          "baseline_rows": 171354,
+          "candidate_rows": 171354,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "journeys": {
+          "baseline_rows": 81262,
+          "candidate_rows": 81262,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "service_calendar": {
+          "baseline_rows": 1554,
+          "candidate_rows": 1554,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "journey_service_dates": {
+          "baseline_rows": 81262,
+          "candidate_rows": 81262,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "netex_stop_calls": {
+          "baseline_rows": 572428,
+          "candidate_rows": 572428,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "siri_et_stop_calls": {
+          "baseline_rows": 534465,
+          "candidate_rows": 534465,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "reconciled_stop_calls": {
+          "baseline_rows": 705688,
+          "candidate_rows": 705688,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        }
+      },
+      "same_daily_quality_summary": true,
+      "same_quality_report": true,
+      "equal": true
+    }
+  },
+  "paired_repetitions": 1,
+  "median_seconds": {
+    "baseline": 270.646,
+    "candidate": 208.218
+  },
+  "median_reduction_percent": 23.066293239138957,
+  "runtime_source_fingerprints": {
+    "baseline": {
+      "sha256": "f34e769906a4a074df2f3699465cb6e6d85746c30004b4eb2953e5189fb58c5b",
+      "modules": {
+        "__init__.py": "4dfb4e8cf19e41d1eede1d8da899e831f414c380ccf00806e833cbf3000239bd",
+        "build_silver.py": "65f0826b292faf79e4734691c7c72b83620a055a2925153b7f1f6adf4a412865",
+        "calendar_and_calls.py": "2b7da7124c1d4dcb0e2d282a79dc05ffae1164ce262ccf2de9d9917911d7c85b",
+        "input_selection.py": "cca65d25b2928ebeee77cf122db821ce5c36ca8f84c59ab6f6367a5aa8a7ea48",
+        "netex_definitions.py": "80c2a9383d8bca0d11568589b2bb3dc9fbb0173667d1798ec36f60b5ddfd3fff",
+        "quality_and_publish.py": "d44c03a52d401d57d948a6b2690023b8e292fcd857e5b52e623cf8317e367bb9",
+        "reconciliation.py": "84bfc7a9f80b87ab8f3ca9393b49c08ce520153f585b152cf822d198834317ac",
+        "siri_et_calls.py": "3cf88848f1895e7b969f776753a5cf413f5bc908ac77721e9e29cffaff7df86a"
+      }
+    },
+    "candidate": {
+      "sha256": "6198e3b362f49b9fe23c2c5bc6520a3c851a35d0607c63a191c2a9c497c5d6a0",
+      "modules": {
+        "__init__.py": "4dfb4e8cf19e41d1eede1d8da899e831f414c380ccf00806e833cbf3000239bd",
+        "build_silver.py": "65f0826b292faf79e4734691c7c72b83620a055a2925153b7f1f6adf4a412865",
+        "calendar_and_calls.py": "4912a727195873b79b3f10c1995c6958ee038813b241029ee9155ced6e3c1ae2",
+        "input_selection.py": "cca65d25b2928ebeee77cf122db821ce5c36ca8f84c59ab6f6367a5aa8a7ea48",
+        "netex_definitions.py": "f411615f738a00b4bdfcae58a4ec9976f261cfbb9b931fda904c52ae41d0f385",
+        "quality_and_publish.py": "d44c03a52d401d57d948a6b2690023b8e292fcd857e5b52e623cf8317e367bb9",
+        "reconciliation.py": "a161b6925a9004fc81a84ad916ab2d2facc590eb54073ff35e19cc578bb982aa",
+        "siri_et_calls.py": "a59ec44ec9879997925e965ee09c6e964a1459d73710da8d66d36b7c2921dfce"
+      }
+    }
+  }
+}
