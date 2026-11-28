@@ -22,13 +22,15 @@ def build_reconciled_stop_calls(
     publication_lookup_df: DataFrame,
 ) -> DataFrame:
     """Reconcile planned NeTEx stop calls and canonical SIRI ET stop calls."""
-    selected_dates = publication_lookup_df.select(
+    # Only the requested-date metadata is broadcast; planned and reported calls
+    # retain Spark's normal strategies for their much larger joins.
+    selected_dates = F.broadcast(publication_lookup_df.select(
         "publication_id",
         "provider",
         "snapshot_date",
         F.col("operating_date").cast("date").alias("operating_date"),
         "siri_file_available",
-    ).dropDuplicates()
+    ).dropDuplicates())
 
     jsd_lookup = (
         journey_service_dates_df.withColumn(

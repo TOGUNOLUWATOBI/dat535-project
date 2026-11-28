@@ -55,6 +55,26 @@ class SparkLogMetricsTests(unittest.TestCase):
 
 @unittest.skipUnless(available('pyarrow'), 'Install requirements.txt for Parquet comparison tests')
 class OutputComparisonTests(unittest.TestCase):
+    def test_silver_comparison_preserves_nested_array_order_and_partition_dates(self):
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        module = load('compare_silver')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before, after = root / 'before', root / 'after'
+            for path in (before, after):
+                (path / 'operating_date=2026-11-19').mkdir(parents=True)
+                pq.write_table(pa.Table.from_pylist([{'references': [{'id': 'a'}, {'id': 'b'}]}]),
+                               path / 'operating_date=2026-11-19/part.parquet')
+            self.assertEqual(module.rows(before), module.rows(after))
+            pq.write_table(pa.Table.from_pylist([{'references': [{'id': 'b'}, {'id': 'a'}]}]),
+                           after / 'operating_date=2026-11-19/part.parquet')
+            self.assertNotEqual(module.rows(before), module.rows(after))
+            (after / 'operating_date=2026-11-19').rename(after / 'operating_date=2026-11-20')
+            pq.write_table(pa.Table.from_pylist([{'references': [{'id': 'a'}, {'id': 'b'}]}]),
+                           after / 'operating_date=2026-11-20/part.parquet')
+            self.assertNotEqual(module.rows(before), module.rows(after))
+
     def test_row_order_and_run_id_are_ignored_but_duplicates_and_values_are_preserved(self):
         import pyarrow as pa
         import pyarrow.parquet as pq

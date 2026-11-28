@@ -22,6 +22,12 @@ executor ZIP reader, Silver input provenance and calendar/DST decisions, Gold
 inventory, event projection, punctuality boundaries, endpoint joins and gates,
 plus workflow orchestration and daily history publication.
 
+Silver join coverage checks that publication selection uses a broadcast hash
+join with automatic broadcasting disabled, while retaining duplicate source rows
+and rejecting other dates, providers and staging runs. Performance-tool tests
+also verify that the Silver comparator preserves nested array order and reads
+operating dates from partition directories.
+
 ## Known Gold regressions
 
 Five tests use `unittest.expectedFailure` to document previously reviewed defects:

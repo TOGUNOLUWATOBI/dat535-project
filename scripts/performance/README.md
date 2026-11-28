@@ -1,4 +1,51 @@
-# Gold performance measurements
+# Pipeline performance measurements
+
+## Silver
+
+Freeze the baseline and candidate under `ROOT/code/baseline` and
+`ROOT/code/candidate`, each containing `src/pipeline`. Use the Spark VM and new
+benchmark directories outside the published data trees:
+
+```bash
+~/spark-env/bin/python scripts/performance/run_silver_study.py \
+  /srv/dat535/benchmarks/2026-11-28-silver \
+  --dates 2026-11-19 --repetitions 3
+```
+
+This runs B1, C1, C2, B2, B3, C3 sequentially with identical Spark settings.
+It stops on a failed build or comparison. Existing completed measurements can
+be reused only if dates and Silver source fingerprints match. Keep the frozen
+sources and inputs unchanged while resuming a study.
+
+Individual measurements and comparisons can also be run directly:
+
+```bash
+~/spark-env/bin/python scripts/performance/measure_silver.py \
+  --source ROOT/code/baseline --output ROOT/baseline-01 \
+  --revision BASELINE_REVISION --dates 2026-11-19
+
+~/dat535-gui-env/bin/python scripts/performance/compare_silver.py \
+  ROOT/baseline-01/silver ROOT/candidate-01/silver \
+  --output ROOT/comparison-01.json
+
+~/spark-env/bin/python scripts/performance/summarize.py ROOT
+```
+
+The Silver runner records each table's pre-action physical plan, materialization
+time, row count, full Spark task logs, process-group RSS samples, source hash,
+command and input selection. Wall time includes startup, all ten tables and
+publication gates; comparison runs afterward. Automatic broadcasting is disabled
+in both variants, matching the historical batch wrapper; the candidate's explicit
+date/provenance broadcast hints still apply. AQE remains enabled in both.
+
+The Silver comparator excludes **no table columns** and preserves every nested
+array's order. It reconstructs operating dates from Hive-style partition paths,
+checks duplicate multiplicities and file/manifest schemas, and compares input
+selection, daily quality summaries and quality reports. Only the quality-report
+generation timestamp and summary-row ordering are normalized. Do not substitute
+the Gold comparator: its array normalization is broader.
+
+## Gold
 
 Use a Linux VM with the project's processing and GUI environments. Measurements
 write to a new directory and never replace an existing run. Inputs are existing

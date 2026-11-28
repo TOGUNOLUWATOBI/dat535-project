@@ -61,7 +61,8 @@ def _load_staged_table(
     df = df.withColumn("staging_run", staging_run_from_path)
 
     return df.join(
-        publication_lookup.select("staging_run", "snapshot_date", "publication_id"),
+        # One selection record per requested date, rather than a fact-side shuffle.
+        F.broadcast(publication_lookup.select("staging_run", "snapshot_date", "publication_id")),
         on=["staging_run", "snapshot_date"],
         how="inner",
     )

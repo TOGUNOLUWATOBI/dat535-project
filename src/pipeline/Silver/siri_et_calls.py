@@ -55,11 +55,12 @@ def build_siri_et_stop_calls(
     )
 
     with_prov = normalized_et.join(
-        available_rows.select(
+        # File provenance is a date-sized lookup, even when ET has millions of calls.
+        F.broadcast(available_rows.select(
             F.col("operating_date").alias("_sel_op_date"),
             F.col("siri_source_file"),
             F.col("siri_source_sha256"),
-        ),
+        )),
         on=(
             (normalized_et["operating_date_str"] == F.col("_sel_op_date"))
             & (normalized_et["_norm_file_path"] == F.col("siri_source_file"))

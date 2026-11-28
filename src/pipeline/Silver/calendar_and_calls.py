@@ -568,7 +568,7 @@ def build_service_calendar(
     )
 
     dt_with_dates = dt_clean.join(
-        target_dates_df.select("publication_id", "operating_date"),
+        F.broadcast(target_dates_df.select("publication_id", "operating_date")),
         on="publication_id",
         how="inner",
     ).alias("dt_c")
@@ -671,7 +671,7 @@ def build_journey_service_dates(
     )
 
     j_base = (
-        journeys_df.join(target_dates, on="publication_id", how="inner")
+        journeys_df.join(F.broadcast(target_dates), on="publication_id", how="inner")
         .withColumn(
             "_j_row_id",
             F.sha2(
