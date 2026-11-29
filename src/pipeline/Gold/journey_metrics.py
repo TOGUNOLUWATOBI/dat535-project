@@ -327,16 +327,21 @@ def _period_sample(spark, inventory, periods: DataFrame, events_df: DataFrame | 
 
 def build_period_punctuality(spark: SparkSession, inventory: SilverInventory, events_df: DataFrame, *,
                              gold_run_id: str, include_line: bool,
-                             percentile_accuracy: int = DEFAULT_PERCENTILE_ACCURACY) -> DataFrame:
+                             percentile_accuracy: int = DEFAULT_PERCENTILE_ACCURACY,
+                             label_inventory: SilverInventory | None = None,
+                             selected_periods=None) -> DataFrame:
     """Punctuality per season and month, for the whole network or per line."""
     periods = _period_of_date(spark, inventory)
+    if selected_periods is not None:
+        from pipeline.Gold.incremental import period_filter
+        periods = periods.filter(period_filter(selected_periods))
     keys = ["provider", *PERIOD, "transport_mode", *(["line_id", "line_resolution_status"] if include_line else []),
             "event_type", "baseline"]
     out = aggregate_punctuality(events_df.join(periods, on="operating_date", how="inner"), keys,
                                 gold_run_id=gold_run_id, percentile_accuracy=percentile_accuracy)
     out = out.join(_period_sample(spark, inventory, periods, events_df), on=PERIOD, how="left")
     if include_line:
-        names = (read_silver_table_for_inventory(spark, inventory, "lines",
+        names = (read_silver_table_for_inventory(spark, label_inventory or inventory, "lines",
                                                  ["publication_id", "line_id", "public_code", "line_name"])
                  .filter(F.col("line_id").isNotNull()).groupBy("line_id").agg(
                      F.first("public_code", ignorenulls=True).cast("string").alias("line_public_code"),
@@ -346,9 +351,12 @@ def build_period_punctuality(spark: SparkSession, inventory: SilverInventory, ev
 
 
 def build_period_line_service(spark: SparkSession, inventory: SilverInventory, daily_line_service_df: DataFrame, *,
-                              gold_run_id: str) -> DataFrame:
+                              gold_run_id: str, selected_periods=None) -> DataFrame:
     """daily_line_service added up per season and month."""
     periods = _period_of_date(spark, inventory)
+    if selected_periods is not None:
+        from pipeline.Gold.incremental import period_filter
+        periods = periods.filter(period_filter(selected_periods))
     summed = ["scheduled_journey_count", "scheduled_with_et_journey_count", "scheduled_without_et_journey_count",
               "plan_unresolved_journey_count", "reported_journey_count", "reported_outside_resolved_schedule_count",
               "reported_with_recorded_time_journey_count", "reported_with_both_recorded_endpoints_count",

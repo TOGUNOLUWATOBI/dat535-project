@@ -144,12 +144,6 @@ def read_silver_table_for_inventory(
         df = spark.read.parquet(str(path))
         if "operating_date" not in df.columns and "snapshot_date" in df.columns:
             df = df.withColumn("operating_date", F.to_date("snapshot_date"))
-        if columns is not None:
-            missing = [c for c in columns if c not in df.columns]
-            if missing:
-                raise KeyError(f"Columns {missing} not found in Silver table '{table_name}' ({run_id}).")
-            df = df.select(*columns)
-
         has_pub = "publication_id" in df.columns
         if "operating_date" in df.columns:
             keep = None
@@ -163,6 +157,13 @@ def read_silver_table_for_inventory(
             df = df.filter(F.col("publication_id").isin(sorted({a.publication_id for a in auths})))
         if "provider" in df.columns:
             df = df.filter(F.col("provider") == F.lit(inventory.provider))
+        # Incremental reads may select just one date from a multi-date Silver run.
+        # Keep authority columns until all filters have been applied.
+        if columns is not None:
+            missing = [c for c in columns if c not in df.columns]
+            if missing:
+                raise KeyError(f"Columns {missing} not found in Silver table '{table_name}' ({run_id}).")
+            df = df.select(*columns)
         frames.append(df.withColumn("source_silver_run_id", F.lit(run_id)))
 
     merged = frames[0]

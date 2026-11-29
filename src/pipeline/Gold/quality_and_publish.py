@@ -17,13 +17,14 @@ from pipeline.Gold import (
     DEFAULT_SHUFFLE_PARTITIONS, DEFAULT_TIMEZONE, DEPARTURE_EARLY_MAX_EXCLUSIVE_SEC, DEPARTURE_WITHIN_WINDOW_MAX_SEC,
     EVENT_TYPES, GOLD_SCHEMA_VERSION, GOLD_TABLES, METRIC_POLICY_VERSION, SEASON_WINDOWS_2026,
     SEVERE_DELAY_MIN_EXCLUSIVE_SEC, TIMESTAMP_IDENTITY_TOLERANCE_SEC, add_version_columns, count_if, lower_text, ratio,
+    current_metric_policy,
 )
 from pipeline.Gold.event_metrics import SLICES, normalize_journey_key_expr
 from pipeline.Gold.inputs import SilverInventory, authority_df, read_silver_table_for_inventory
 
 DAY = ["provider", "operating_date", "publication_id"]
 QUALITY_NOTES = [
-    "Analysis covers 53 selected operating dates across Jan-Nov 2026 (sampled cadence), not every calendar day.",
+    "Coverage is the selected operating dates listed in the manifest; gaps are not unobserved on-time days.",
     "winter-2026 is defined as January-February 2026 within this study scope.",
     "Weekday composition varies across months and seasons; descriptive differences do not prove weather or causal effects.",
 ]
@@ -195,7 +196,10 @@ def _write_json(path: Path, payload: dict) -> None:
 def publish_gold_outputs(*, spark: SparkSession, inventory: SilverInventory, tables: dict[str, DataFrame],
                          gold_run_id: str, gold_runs_dir: str | Path, repo_root: Path, started_at_utc: str,
                          percentile_accuracy: int = DEFAULT_PERCENTILE_ACCURACY,
-                         shuffle_partitions: int = DEFAULT_SHUFFLE_PARTITIONS) -> Path:
+                         shuffle_partitions: int = DEFAULT_SHUFFLE_PARTITIONS,
+                         previous_gold: Path | None = None,
+                         daily_updates: dict[str, DataFrame] | None = None,
+                         incremental_meta: dict | None = None) -> Path:
     """Run the gate, write the 9 tables, reports and manifest to a staging folder, then rename it into place."""
     missing = [name for name in GOLD_TABLES if name not in tables]
     if missing:
@@ -205,13 +209,24 @@ def publish_gold_outputs(*, spark: SparkSession, inventory: SilverInventory, tab
 
     runs_root = Path(gold_runs_dir)
     final_dir, staged_dir = runs_root / gold_run_id, runs_root / f".staging-{gold_run_id}"
-    shutil.rmtree(staged_dir, ignore_errors=True)
-    (staged_dir / "quality").mkdir(parents=True)
+    if final_dir.exists():
+        raise FileExistsError(f'Gold runs are immutable: {final_dir}')
+    (staged_dir / "quality").mkdir(parents=True, exist_ok=False)
 
     table_meta = {}
     for name in GOLD_TABLES:
-        tables[name].write.mode("overwrite").parquet(str(staged_dir / name))
+        from pipeline.Gold.incremental import DAILY_TABLES, reuse_files
+        if previous_gold is not None and name in DAILY_TABLES:
+            daily_updates[name].write.mode('errorifexists').parquet(str(staged_dir / name))
+            reuse_files(previous_gold / name, staged_dir / name)
+        else:
+            tables[name].write.mode("errorifexists").parquet(str(staged_dir / name))
         rows = spark.read.parquet(str(staged_dir / name)).count()
+        if previous_gold is not None and name in DAILY_TABLES:
+            old = json.loads((previous_gold / 'gold_manifest.json').read_text())
+            expected_rows = old['output_tables'][name]['row_count'] + daily_updates[name].count()
+            if rows != expected_rows:
+                raise RuntimeError(f'Gold read-back row count mismatch for {name}: {rows} != {expected_rows}')
         table_meta[name] = {"path": str(final_dir / name), "row_count": int(rows), "columns": tables[name].columns}
 
     _write_json(staged_dir / "quality" / "input_inventory.json", {
@@ -236,19 +251,12 @@ def publish_gold_outputs(*, spark: SparkSession, inventory: SilverInventory, tab
                                               "publication_id": a.publication_id,
                                               "silver_manifest_sha256": a.silver_manifest_sha256}
                            for a in inventory.authorities},
-        "metric_policy": {
-            "timezone": DEFAULT_TIMEZONE,
-            "departure_early_max_exclusive_sec": DEPARTURE_EARLY_MAX_EXCLUSIVE_SEC,
-            "departure_within_window_max_sec": DEPARTURE_WITHIN_WINDOW_MAX_SEC,
-            "arrival_within_limit_max_sec": ARRIVAL_WITHIN_LIMIT_MAX_SEC,
-            "severe_delay_min_exclusive_sec": SEVERE_DELAY_MIN_EXCLUSIVE_SEC,
-            "timestamp_identity_tolerance_sec": TIMESTAMP_IDENTITY_TOLERANCE_SEC,
-            "business_agreement_tolerance_sec": BUSINESS_AGREEMENT_TOLERANCE_SEC,
-        },
+        "metric_policy": current_metric_policy(),
         "percentile_method": {"function": "percentile_approx", "accuracy": int(percentile_accuracy)},
         "execution": {"spark_master": spark.sparkContext.master, "shuffle_partitions": int(shuffle_partitions),
                       "auto_broadcast_join_threshold": -1, "session_timezone": "UTC"},
         "code_revision": _git_revision(repo_root),
+        "incremental": incremental_meta or {'mode': 'full_rebuild'},
         "output_tables": table_meta,
         "gate_status": gate,
         "hard_failures": failures,
@@ -259,6 +267,5 @@ def publish_gold_outputs(*, spark: SparkSession, inventory: SilverInventory, tab
 
     if failures:
         raise RuntimeError(f"Gold quality gate failed for run '{gold_run_id}'; staged output kept at {staged_dir}: {failures}")
-    shutil.rmtree(final_dir, ignore_errors=True)
     staged_dir.rename(final_dir)
     return final_dir

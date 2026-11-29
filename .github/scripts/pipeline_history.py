@@ -147,6 +147,9 @@ def publish(root: Path, destination: Path) -> None:
     gold_link.parent.mkdir(parents=True, exist_ok=True)
     if not gold_link.exists():
         gold_link.symlink_to(gold.resolve(), target_is_directory=True)
+    # Select the next incremental base only after all pipeline and GUI checks passed.
+    write_json(gold_link.parent / 'latest.json', {
+        'gold_run': str(gold.resolve()), 'manifest_sha256': sha256(gold / 'gold_manifest.json')})
     write_json(destination / "metadata/production_runs" / f"{root.name}.json", {
         "run_root": str(root), "gold": str(gold_link),
         "published_operating_dates": manifest["published_operating_dates"],

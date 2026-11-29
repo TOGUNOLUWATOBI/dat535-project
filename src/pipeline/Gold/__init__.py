@@ -37,6 +37,19 @@ EVENT_TYPES = ("arrival", "departure")
 BASELINES = ("et_aimed", "netex_planned")
 
 
+def current_metric_policy():
+    """The manifest contract used to reject incompatible incremental parents."""
+    return {
+        'timezone': DEFAULT_TIMEZONE,
+        'departure_early_max_exclusive_sec': DEPARTURE_EARLY_MAX_EXCLUSIVE_SEC,
+        'departure_within_window_max_sec': DEPARTURE_WITHIN_WINDOW_MAX_SEC,
+        'arrival_within_limit_max_sec': ARRIVAL_WITHIN_LIMIT_MAX_SEC,
+        'severe_delay_min_exclusive_sec': SEVERE_DELAY_MIN_EXCLUSIVE_SEC,
+        'timestamp_identity_tolerance_sec': TIMESTAMP_IDENTITY_TOLERANCE_SEC,
+        'business_agreement_tolerance_sec': BUSINESS_AGREEMENT_TOLERANCE_SEC,
+    }
+
+
 # ---------------------------------------------------------------- shared Spark helpers
 
 def count_if(cond, name: str):
