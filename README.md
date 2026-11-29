@@ -118,7 +118,8 @@ because each month is only 4–5 sampled days.
 GUI-only workflow and
 runs **Bronze NeTEx + SIRI ET → Staging → Silver → Gold → all GUI page checks**
 for **yesterday in Europe/Oslo**. Only the new day's Bronze, Staging and Silver
-are processed; Gold includes the existing Silver history plus that day. Each
+are processed; Gold adds missing daily outputs and refreshes only affected
+month/season summaries, retaining the published history. Each
 build writes new outputs under
 `/srv/dat535/data/prod/runs/gh-<run-id>-<attempt>/`, with Gold run ID `prod-gold`.
 After all checks pass, it restarts the production GUI on **8501** against those
@@ -142,8 +143,22 @@ production share a processing concurrency group to avoid competing Spark builds
 on the VM, and use separate checkout and data directories for each run. The
 running GUI keeps its original checkout while the next build is tested. Both workflows keep
 logs and elapsed times as seven-day artifacts. Historical upstream files are
-reused; cumulative Gold is rebuilt from all authoritative Silver dates, so its
-runtime grows with history.
+reused. The current Gold base is recorded in `gold/kol/runs/latest.json` only
+after the pipeline and GUI checks pass. Existing installations without that
+pointer select their broadest gate-passed Gold snapshot; an empty installation
+needs one initial full build. Daily Gold files are hard-linked into the new
+immutable snapshot (copied if filesystems differ), rather than recalculated.
+Affected period percentiles are recomputed from the underlying Silver events;
+daily percentiles are never averaged. A repeat with no missing Gold dates
+reuses the snapshot without starting Spark for Gold.
+
+For a deliberate full Gold recalculation, run **Prod workflow** manually with
+`start_layer: gold`, `gold_mode: rebuild` and `deploy_gui: true` on `main`.
+All authoritative Silver dates are then used. This does not replace historical
+Silver authority; Silver corrections require a separately validated backfill.
+The runner also accepts `--gold-mode rebuild`. Schema/policy changes or changed
+historical Silver authority reject incremental reuse and require that rebuild.
+See [incremental Gold details](docs/incremental-gold.md).
 Gold uses a 1 GB driver heap with 16 MiB scan partitions and four shuffle
 partitions to leave memory for the running GUI and Actions runner.
 
@@ -216,7 +231,7 @@ python -B -m unittest discover -s tests -t . -v
 The suite uses temporary fixtures and mocked cloud calls. Install `requirements.txt`
 and Java 17 to run the Spark and Parquet tests. Historical GUI integration tests
 are opt-in. See [tests/README.md](tests/README.md) for commands, coverage and the
-five known Gold regressions currently recorded as expected failures.
+four known Gold regressions currently recorded as expected failures.
 
 ## Data licence
 

@@ -113,6 +113,17 @@ class DevWorkflowTests(unittest.TestCase):
         self.assertIn("--dates-file", gold)
         self.assertEqual(gold[gold.index("--silver-runs-dir") + 1], str(silver))
         self.assertEqual(silver.name, "history-runs")
+        self.assertEqual(gold[gold.index('--incremental-from-latest') + 1],
+                         '/srv/dat535/data/gold/kol/runs')
+
+    def test_manual_rebuild_keeps_all_history_but_disables_incremental_base(self):
+        commands, _, _ = runner.build_plan(
+            ROOT, Path('/srv/dat535/data'), Path('/srv/dat535/data/prod/runs/rebuild'),
+            ['2026-11-28'], 'gold', sys.executable, sys.executable, environment='prod',
+            history_silver=Path('/srv/dat535/data/silver/kol/runs'), gold_mode='rebuild')
+        gold = next(c.argv for c in commands if c.name == 'gold')
+        self.assertIn('--dates-file', gold)
+        self.assertNotIn('--incremental-from-latest', gold)
 
     def test_published_directories_cannot_be_used_as_output_roots(self):
         for root in ("/srv/dat535/data", "/srv/dat535", "/srv/dat535/data/bronze/test",

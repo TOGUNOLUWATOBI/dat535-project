@@ -45,12 +45,15 @@ def selected_dates(value: str, source_root: Path, *, now: datetime | None = None
 
 def build_plan(repo: Path, source: Path, root: Path, dates: list[str], start: str,
                python: str, gui_python: str, *, environment: str = "dev",
-               history_silver: Path | None = None) -> tuple[list[Command], Path, Path]:
+               history_silver: Path | None = None,
+               gold_mode: str = 'incremental') -> tuple[list[Command], Path, Path]:
     """Commands use absolute checkout paths and new run paths; no existing-run deletion."""
     if start not in LAYERS:
         raise ValueError(f"Unknown start layer: {start}")
     if environment not in ("dev", "prod"):
         raise ValueError(f"Unknown environment: {environment}")
+    if gold_mode not in ('incremental', 'rebuild'):
+        raise ValueError(f'Unknown Gold mode: {gold_mode}')
     if not dates:
         raise ValueError("No dates selected")
     source, root, repo = source.resolve(), root.resolve(), repo.resolve()
@@ -104,6 +107,7 @@ def build_plan(repo: Path, source: Path, root: Path, dates: list[str], start: st
     gold_spark += ["--conf", "spark.sql.files.maxPartitionBytes=16777216",
                    "--conf", "spark.sql.adaptive.coalescePartitions.enabled=false"]
     gold_dates = ["--dates", *dates]
+    gold_incremental = []
     if history_silver is not None:
         view = root / "silver/kol/history-runs"
         dates_file = root / "history-dates.json"
@@ -112,9 +116,11 @@ def build_plan(repo: Path, source: Path, root: Path, dates: list[str], start: st
             "--view", str(view), "--dates-file", str(dates_file)]))
         silver = view
         gold_dates = ["--dates-file", str(dates_file)]
+        if gold_mode == 'incremental':
+            gold_incremental = ['--incremental-from-latest', str(source / 'gold/kol/runs')]
     commands.append(Command("gold", gold_spark + [str(root / "launch_gold.py"),
         "--driver-memory", "1g",
-        "--gold-run-id", gold.name, *gold_dates,
+        "--gold-run-id", gold.name, *gold_dates, *gold_incremental,
         "--silver-runs-dir", str(silver), "--gold-runs-dir", str(gold.parent)]))
     commands.append(Command("gui-smoke", [gui_python, str(repo / ".github/scripts/smoke_dev_gui.py")]))
     return commands, gold, silver
@@ -166,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start-layer", choices=LAYERS, default="bronze")
     parser.add_argument("--environment", choices=("dev", "prod"), default="dev")
     parser.add_argument("--history-silver-runs", type=Path)
+    parser.add_argument('--gold-mode', choices=('incremental', 'rebuild'), default='incremental')
     parser.add_argument("--dates", default="yesterday")
     parser.add_argument("--gui-python", default="/home/ubuntu/dat535-gui-env/bin/python")
     parser.add_argument("--dry-run", action="store_true")
@@ -174,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     dates = selected_dates(args.dates, source)
     commands, gold, silver = build_plan(REPO_ROOT, source, root, dates, args.start_layer,
                                         sys.executable, args.gui_python, environment=args.environment,
-                                        history_silver=args.history_silver_runs)
+                                        history_silver=args.history_silver_runs, gold_mode=args.gold_mode)
     if args.dry_run:
         print(json.dumps({"dates": dates, "commands": [asdict(c) for c in commands]}, indent=2))
         return 0

@@ -26,6 +26,11 @@ on:
         description: Existing Silver history to include in Gold (override for isolated tests)
         type: string
         default: /srv/dat535/data/silver/kol/runs
+      gold_mode:
+        description: Incremental adds dates and refreshes affected periods; rebuild recalculates all history
+        type: choice
+        options: [incremental, rebuild]
+        default: incremental
 
 permissions:
   contents: read
@@ -105,10 +110,12 @@ jobs:
           PIPELINE_DATES: ${{ inputs.dates || 'yesterday' }}
           START_LAYER: ${{ inputs.start_layer || 'bronze' }}
           HISTORY_SILVER_RUNS: ${{ github.ref == 'refs/heads/main' && '/srv/dat535/data/silver/kol/runs' || inputs.history_silver_runs || '/srv/dat535/data/silver/kol/runs' }}
+          GOLD_MODE: ${{ inputs.gold_mode || 'incremental' }}
         run: |
           /home/ubuntu/spark-env/bin/python .github/scripts/run_dev_pipeline.py \
             --environment prod \
             --history-silver-runs "$HISTORY_SILVER_RUNS" \
+            --gold-mode "$GOLD_MODE" \
             --source-root "$DAT535_SOURCE_ROOT" \
             --run-root "$DAT535_SOURCE_ROOT/prod/runs/gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --start-layer "$START_LAYER" --dates "$PIPELINE_DATES" \

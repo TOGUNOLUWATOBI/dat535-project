@@ -73,9 +73,8 @@ class GoldReaderTests(SparkTestCase):
         with self.assertRaisesRegex(KeyError, "missing_column"):
             read_silver_table_for_inventory(self.spark, self.inventory, "sample", ["missing_column"])
 
-    @unittest.expectedFailure
     def test_authority_filters_apply_even_when_filter_columns_are_not_projected(self):
-        """Known defect: Gold currently projects away its date/provider filters."""
+        """Selecting one date from a batch must filter before narrowing columns."""
         from pipeline.Gold.inputs import read_silver_table_for_inventory
         frame = read_silver_table_for_inventory(self.spark, self.inventory, "sample", ["value"])
         self.assertEqual([row.value for row in frame.collect()], ["keep"])

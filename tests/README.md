@@ -30,11 +30,10 @@ operating dates from partition directories.
 
 ## Known Gold regressions
 
-Five tests use `unittest.expectedFailure` to document previously reviewed defects:
+Four tests use `unittest.expectedFailure` to document previously reviewed defects:
 
 | Behavior to fix | Test module |
 | --- | --- |
-| Keep authority filters when their columns are omitted from projection | `test_gold_inputs` |
 | Count the same journey on separate operating dates separately in periods | `test_gold_metrics` |
 | Align planned and reported journey keys when a dated ID is present | `test_gold_metrics` |
 | Require a recorded time kind for a recorded observation | `test_gold_metrics` |
@@ -43,6 +42,11 @@ Five tests use `unittest.expectedFailure` to document previously reviewed defect
 These are correctness gaps, not passing assertions. Fixing a defect produces an
 unexpected success until its expected-failure marker is removed. The performance
 pass preserves existing outputs and does not change these metric semantics.
+
+Authority filtering before projection is now fixed and tested with a one-date
+selection from a multi-date Silver batch. Incremental integration tests compare
+all nine tables against a full rebuild, retain an unaffected season, verify
+byte-for-byte daily file reuse and check that a retry starts no Spark session.
 
 ## Server GUI integration
 

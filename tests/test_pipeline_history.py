@@ -86,6 +86,10 @@ class PipelineHistoryTests(unittest.TestCase):
             self.assertTrue((old_silver / "silver_manifest.json").is_file())
             self.assertEqual((dest / "silver/kol/runs/prod-silver-2026-11-26").resolve(),
                              root / "silver/kol/runs/prod-silver-2026-11-26")
+            pointer = json.loads((dest / 'gold/kol/runs/latest.json').read_text())
+            self.assertEqual(pointer['gold_run'], str(root / 'gold/kol/runs/prod-gold'))
+            self.assertEqual(pointer['manifest_sha256'], history.sha256(
+                root / 'gold/kol/runs/prod-gold/gold_manifest.json'))
 
     def test_failed_candidate_cannot_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,6 +99,21 @@ class PipelineHistoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Only a complete"):
                 history.publish(root, dest)
             self.assertFalse(dest.exists())
+
+    def test_failed_candidate_does_not_advance_existing_gold_pointer(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp).resolve()
+            good, bad, dest = root / 'good', root / 'bad', root / 'published'
+            (dest / 'silver/kol/runs').mkdir(parents=True)
+            self.candidate(good)
+            history.publish(good, dest)
+            pointer = dest / 'gold/kol/runs/latest.json'
+            original = pointer.read_bytes()
+            self.candidate(bad)
+            write(bad / 'metadata/run.json', {'status': 'failed'})
+            with self.assertRaisesRegex(ValueError, 'Only a complete'):
+                history.publish(bad, dest)
+            self.assertEqual(pointer.read_bytes(), original)
 
     def test_gold_only_rebuild_can_publish_without_new_silver_or_bronze(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
