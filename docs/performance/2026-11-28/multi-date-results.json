@@ -1,0 +1,330 @@
+{
+  "runs": {
+    "baseline": [
+      {
+        "status": "complete",
+        "revision": "262a4e5",
+        "gold_code_sha256": "9204d0be82d76591744a10ec4bd75402798d82d621c0e60dc40b92c09b39ed88",
+        "dates": [
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/baseline-01/time.txt",
+          "/home/ubuntu/spark-env/bin/spark-submit",
+          "--master",
+          "local[1]",
+          "--driver-memory",
+          "2g",
+          "--conf",
+          "spark.sql.shuffle.partitions=4",
+          "--conf",
+          "spark.sql.autoBroadcastJoinThreshold=-1",
+          "--conf",
+          "spark.sql.inMemoryColumnarStorage.batchSize=1",
+          "--conf",
+          "spark.sql.files.maxPartitionBytes=16777216",
+          "--conf",
+          "spark.sql.adaptive.coalescePartitions.enabled=false",
+          "--conf",
+          "spark.eventLog.enabled=true",
+          "--conf",
+          "spark.eventLog.compress=false",
+          "--conf",
+          "spark.eventLog.rolling.enabled=false",
+          "--conf",
+          "spark.eventLog.dir=file:///srv/dat535/benchmarks/2026-11-28/multi-date/baseline-01/spark-events",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/baseline-01/launch_gold.py",
+          "--gold-run-id",
+          "multi-baseline-01",
+          "--dates",
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19",
+          "--silver-runs-dir",
+          "/srv/dat535/data/silver/kol/runs",
+          "--gold-runs-dir",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/baseline-01/gold-runs",
+          "--shuffle-partitions",
+          "4",
+          "--driver-memory",
+          "2g"
+        ],
+        "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "pyspark": "4.2.0",
+        "started_at_utc": "2026-11-28T16:05:56.387921+00:00",
+        "rss_definition": "Sampled sum of RSS for the benchmark process group; shared pages may count more than once.",
+        "returncode": 0,
+        "elapsed_sec": 515.155,
+        "sampled_peak_process_group_rss_kib": 3497136,
+        "gate_status": "passed",
+        "date_authority": {
+          "2026-01-01": {
+            "source_silver_run_id": "batch-2026-q1",
+            "publication_id": "KOL:2026-01-01:g1767310476175312:916d4e50da21",
+            "silver_manifest_sha256": "b0035f3cd941f26058d34acd9d0aa9ca9f3e383e728a292651dbd69a0445058a"
+          },
+          "2026-03-01": {
+            "source_silver_run_id": "batch-2026-q1",
+            "publication_id": "KOL:2026-03-01:g1771888378497139:65ed97454e1d",
+            "silver_manifest_sha256": "b0035f3cd941f26058d34acd9d0aa9ca9f3e383e728a292651dbd69a0445058a"
+          },
+          "2026-06-01": {
+            "source_silver_run_id": "batch-2026-q2b",
+            "publication_id": "KOL:2026-06-01:g1780353456927880:7f20748fb9d9",
+            "silver_manifest_sha256": "9c7c8673d3978825c2a093fdfeaef2673bcc7e11471473e328be82828fd39e8a"
+          },
+          "2026-09-01": {
+            "source_silver_run_id": "batch-2026-q3b",
+            "publication_id": "KOL:2026-09-01:g1788301608450892:813b869d2ade",
+            "silver_manifest_sha256": "e2734b6c047b672e372e2ce6a55638808b4209a6a419ecbf16c7582b0c0242ac"
+          },
+          "2026-11-19": {
+            "source_silver_run_id": "batch-2026-q4b",
+            "publication_id": "KOL:2026-11-19:g1795128750001080:81845574da9f",
+            "silver_manifest_sha256": "1446920bd53afea7f4d6f08f32826682d554661ffe0e3cdfb82a126ef5afb5b0"
+          }
+        },
+        "table_rows": {
+          "journey_performance": 99949,
+          "daily_line_service": 2478,
+          "daily_line_punctuality": 4604,
+          "daily_stop_punctuality": 101520,
+          "daily_network_punctuality": 20,
+          "daily_data_quality": 5,
+          "period_line_punctuality": 8044,
+          "period_network_punctuality": 108,
+          "period_line_service": 4395
+        },
+        "measurement_name": "baseline-01",
+        "spark_metrics": {
+          "jobs": 260,
+          "tasks": 1433,
+          "executor_run_ms": 473083,
+          "jvm_gc_ms": 6383,
+          "input_bytes": 141413660,
+          "shuffle_read_bytes": 2672783055,
+          "shuffle_write_bytes": 2568970127,
+          "disk_spill_bytes": 89442280
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "status": "complete",
+        "revision": "candidate-event-scan-percentiles",
+        "gold_code_sha256": "c8649112e06fca5e36f01d35059dbdcd07219bdc34e26360c12559459244c40e",
+        "dates": [
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19"
+        ],
+        "command": [
+          "/usr/bin/time",
+          "-v",
+          "-o",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/candidate-01/time.txt",
+          "/home/ubuntu/spark-env/bin/spark-submit",
+          "--master",
+          "local[1]",
+          "--driver-memory",
+          "2g",
+          "--conf",
+          "spark.sql.shuffle.partitions=4",
+          "--conf",
+          "spark.sql.autoBroadcastJoinThreshold=-1",
+          "--conf",
+          "spark.sql.inMemoryColumnarStorage.batchSize=1",
+          "--conf",
+          "spark.sql.files.maxPartitionBytes=16777216",
+          "--conf",
+          "spark.sql.adaptive.coalescePartitions.enabled=false",
+          "--conf",
+          "spark.eventLog.enabled=true",
+          "--conf",
+          "spark.eventLog.compress=false",
+          "--conf",
+          "spark.eventLog.rolling.enabled=false",
+          "--conf",
+          "spark.eventLog.dir=file:///srv/dat535/benchmarks/2026-11-28/multi-date/candidate-01/spark-events",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/candidate-01/launch_gold.py",
+          "--gold-run-id",
+          "multi-candidate-01",
+          "--dates",
+          "2026-01-01",
+          "2026-03-01",
+          "2026-06-01",
+          "2026-09-01",
+          "2026-11-19",
+          "--silver-runs-dir",
+          "/srv/dat535/data/silver/kol/runs",
+          "--gold-runs-dir",
+          "/srv/dat535/benchmarks/2026-11-28/multi-date/candidate-01/gold-runs",
+          "--shuffle-partitions",
+          "4",
+          "--driver-memory",
+          "2g"
+        ],
+        "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+        "python": "3.11.15",
+        "pyspark": "4.2.0",
+        "started_at_utc": "2026-11-28T16:14:31.657833+00:00",
+        "rss_definition": "Sampled sum of RSS for the benchmark process group; shared pages may count more than once.",
+        "returncode": 0,
+        "elapsed_sec": 371.419,
+        "sampled_peak_process_group_rss_kib": 3503968,
+        "gate_status": "passed",
+        "date_authority": {
+          "2026-01-01": {
+            "source_silver_run_id": "batch-2026-q1",
+            "publication_id": "KOL:2026-01-01:g1767310476175312:916d4e50da21",
+            "silver_manifest_sha256": "b0035f3cd941f26058d34acd9d0aa9ca9f3e383e728a292651dbd69a0445058a"
+          },
+          "2026-03-01": {
+            "source_silver_run_id": "batch-2026-q1",
+            "publication_id": "KOL:2026-03-01:g1771888378497139:65ed97454e1d",
+            "silver_manifest_sha256": "b0035f3cd941f26058d34acd9d0aa9ca9f3e383e728a292651dbd69a0445058a"
+          },
+          "2026-06-01": {
+            "source_silver_run_id": "batch-2026-q2b",
+            "publication_id": "KOL:2026-06-01:g1780353456927880:7f20748fb9d9",
+            "silver_manifest_sha256": "9c7c8673d3978825c2a093fdfeaef2673bcc7e11471473e328be82828fd39e8a"
+          },
+          "2026-09-01": {
+            "source_silver_run_id": "batch-2026-q3b",
+            "publication_id": "KOL:2026-09-01:g1788301608450892:813b869d2ade",
+            "silver_manifest_sha256": "e2734b6c047b672e372e2ce6a55638808b4209a6a419ecbf16c7582b0c0242ac"
+          },
+          "2026-11-19": {
+            "source_silver_run_id": "batch-2026-q4b",
+            "publication_id": "KOL:2026-11-19:g1795128750001080:81845574da9f",
+            "silver_manifest_sha256": "1446920bd53afea7f4d6f08f32826682d554661ffe0e3cdfb82a126ef5afb5b0"
+          }
+        },
+        "table_rows": {
+          "journey_performance": 99949,
+          "daily_line_service": 2478,
+          "daily_line_punctuality": 4604,
+          "daily_stop_punctuality": 101520,
+          "daily_network_punctuality": 20,
+          "daily_data_quality": 5,
+          "period_line_punctuality": 8044,
+          "period_network_punctuality": 108,
+          "period_line_service": 4395
+        },
+        "measurement_name": "candidate-01",
+        "spark_metrics": {
+          "jobs": 260,
+          "tasks": 1119,
+          "executor_run_ms": 331635,
+          "jvm_gc_ms": 4656,
+          "input_bytes": 121032935,
+          "shuffle_read_bytes": 2563348350,
+          "shuffle_write_bytes": 2459535422,
+          "disk_spill_bytes": 94196518
+        }
+      }
+    ]
+  },
+  "comparison_files": {
+    "comparison-01.json": {
+      "baseline_gate": "passed",
+      "candidate_gate": "passed",
+      "same_input_authorities": true,
+      "same_percentile_policy": true,
+      "normalization": "Only gold_run_id excluded; array/map ordering canonicalized; SHA-256 row multisets.",
+      "tables": {
+        "journey_performance": {
+          "baseline_rows": 99949,
+          "candidate_rows": 99949,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "daily_line_service": {
+          "baseline_rows": 2478,
+          "candidate_rows": 2478,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "daily_line_punctuality": {
+          "baseline_rows": 4604,
+          "candidate_rows": 4604,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "daily_stop_punctuality": {
+          "baseline_rows": 101520,
+          "candidate_rows": 101520,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "daily_network_punctuality": {
+          "baseline_rows": 20,
+          "candidate_rows": 20,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "daily_data_quality": {
+          "baseline_rows": 5,
+          "candidate_rows": 5,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "period_line_punctuality": {
+          "baseline_rows": 8044,
+          "candidate_rows": 8044,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "period_network_punctuality": {
+          "baseline_rows": 108,
+          "candidate_rows": 108,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        },
+        "period_line_service": {
+          "baseline_rows": 4395,
+          "candidate_rows": 4395,
+          "schema_equal": true,
+          "baseline_only_rows": 0,
+          "candidate_only_rows": 0,
+          "equal": true
+        }
+      },
+      "equal": true
+    }
+  },
+  "paired_repetitions": 1,
+  "median_seconds": {
+    "baseline": 515.155,
+    "candidate": 371.419
+  },
+  "median_reduction_percent": 27.90150537216954
+}
