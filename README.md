@@ -73,7 +73,8 @@ credentials with BigQuery access (`GOOGLE_APPLICATION_CREDENTIALS`, optional
 
 `src/pipeline/Gold/` reads the published Silver runs, picks one authoritative
 run per date and writes one immutable run to `gold/kol/runs/<run-id>/`. The
-current run is `gold-kol-53d-2026-v2` (53 of 53 dates, quality gate passed).
+historical walkthrough snapshot is `gold-kol-53d-2026-v2` (53 sampled dates,
+quality gate passed); production can serve a newer cumulative snapshot.
 
 | Table | One row per |
 | --- | --- |
@@ -94,9 +95,9 @@ walkthrough.
 
 **Known issues in `gold-kol-53d-2026-v2`:**
 
-Stop-level punctuality (network, line and stop tables, daily and per period) is
-complete and passes the Gold gates. The journey-level outputs are still affected
-by five known Gold defects:
+Stop-event counts and rates pass structural gates; those checks do not establish
+every match's correctness. The earlier snapshot was reviewed against five Gold
+defects. Four remain open in the current code:
 
 | Defect | Affected output |
 | --- | --- |
@@ -104,7 +105,9 @@ by five known Gold defects:
 | Endpoint delays compare NeTEx `passing_time_id` with the SHA-256 `planned_call_id` (separate from the key issue) | First- and last-stop delays in `journey_performance` |
 | An unknown or missing time kind counts as recorded | Recorded-call counts and endpoint status per trip |
 | A journey on two operating dates counts once in a period | `contributing_journey_count` in the period tables (event counts and rates are not affected) |
-| Date/provider filters are dropped when those columns are not projected | All Gold tables, but only if a selected Silver run also holds unselected dates or providers |
+
+The date/provider filter-before-projection defect was fixed in `ca9faae` and has
+a passing regression test. That fix does not retroactively rebuild old snapshots.
 
 In addition, 2,586 quay-days differ from the timetable by more than an hour (up
 to 6 h), most likely a date/time matching issue. It drags the *mean* NeTEx delay
@@ -148,8 +151,9 @@ because each month is only 4–5 sampled days.
 **Bronze NeTEx + SIRI ET → Staging → Silver → Gold → all GUI page checks** for
 **yesterday in Europe/Oslo**.
 
-- Only the new day's Bronze, Staging and Silver are processed; Gold is rebuilt
-  from the existing Silver history plus that day (Gold run ID `prod-gold`).
+- Only the selected day's Bronze, Staging and Silver are processed. Incremental
+  Gold calculates missing daily dates and affected month/season summaries,
+  retaining historical results in a complete snapshot (Gold run ID `prod-gold`).
 - Each build writes to `/srv/dat535/data/prod/runs/gh-<run-id>-<attempt>/`.
 - Only after all checks pass:
   - new Bronze files and manifest records are added to `/srv/dat535/data/bronze/`;
@@ -162,20 +166,23 @@ because each month is only 4–5 sampled days.
 - Existing dates are kept; reruns reuse the existing Silver run for a date and
   the original Bronze files. A failed build keeps its logs and leaves the running
   GUI alone.
-- Pushes to the development branch only validate this workflow; they do not
-  start a production build or deployment.
+- Production validation and processing are restricted to `main`; manual runs
+  selected on another branch skip both jobs.
 
 Manual runs can select dates and a starting layer. Production deployment is
-allowed only from `main` and must be selected for manual runs; branch runs can
-test the complete pipeline without changing the live GUI. Development and
+allowed only from `main` and must be selected for manual runs. Use the Dev
+workflow to exercise either development branch. Development and
 production share the `dat535-processing` concurrency group, so two Spark builds
 never compete on the VM, and each run has its own checkout and data directory.
 The running GUI keeps its original checkout while the next build is tested.
 Both workflows keep logs and elapsed times as seven-day artifacts.
 
-Cumulative Gold is rebuilt from all Silver dates every day, so its runtime grows
-with the history. It uses a 1 GB driver heap, 16 MiB scan partitions and four
-shuffle partitions to leave memory for the running GUI and the Actions runner.
+Production defaults to `gold_mode: incremental`. Use `gold_mode: rebuild` for an
+explicit historical recalculation when inputs or metric policy change. See
+[incremental Gold](docs/incremental-gold.md) for compatibility and reuse rules.
+Gold uses a 1 GB driver heap, 16 MiB scan partitions and four shuffle partitions
+to leave memory for the running GUI and runner; affected-period work and quality
+checks can still read history.
 
 The `dat535` runner service must be running on the server:
 `sudo systemctl start actions.runner.TOGUNOLUWATOBI-dat535-project.dat535-spark.service`.
@@ -183,16 +190,19 @@ The `dat535` runner service must be running on the server:
 ### Daily development workflow
 
 `.github/workflows/dev.yml` is a separate **Dev workflow** for
-`ft/further-refactoring-and-cleanup`:
+`dev` and `ft/further-refactoring-and-cleanup`:
 
 - Every day at **07:15 UTC** (08:15 Oslo in winter, 09:15 in summer), it runs
   **Bronze NeTEx + SIRI ET → Staging → Silver → Gold → GUI smoke checks**.
+  Scheduled runs check out `dev`.
   The default date is **yesterday in Europe/Oslo**, calculated when the run starts.
 - Branch pushes run syntax, workflow and orchestration checks. They do not
   trigger another cloud download or full Spark build.
 - Manual runs can select `bronze`, `staging`, `silver` or `gold` as the starting
   layer. All downstream layers still run. Supply `yesterday`, comma-separated
   dates, or `manifest` for the existing Bronze manifest's downloaded dates.
+  Select either supported development branch; its exact commit is validated
+  and then processed. Manual Dev runs from other branches skip their jobs.
 - Each execution writes to a fresh
   `/srv/dat535/data/dev/runs/gh-<run-id>-<attempt>/`. Starting below Bronze reads
   the existing published upstream inputs; it does not overwrite them. Silver
