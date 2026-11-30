@@ -2,10 +2,10 @@ name: Pipeline tests
 
 on:
   push:
-    branches: [main, ft/further-refactoring-and-cleanup]
+    branches: [main, dev, ft/further-refactoring-and-cleanup]
     paths: ['src/**', 'tests/**', 'requirements.txt', '.github/workflows/tests.yml']
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:

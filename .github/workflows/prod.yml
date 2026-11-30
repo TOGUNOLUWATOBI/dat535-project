@@ -4,8 +4,7 @@ on:
   schedule:
     - cron: '15 7 * * *'
   push:
-    # Development pushes validate this workflow; main pushes also run and deploy.
-    branches: [main, ft/further-refactoring-and-cleanup]
+    branches: [main]
   workflow_dispatch:
     inputs:
       start_layer:
@@ -22,10 +21,6 @@ on:
         description: Deploy the production GUI after checks (main only)
         type: boolean
         default: false
-      history_silver_runs:
-        description: Existing Silver history to include in Gold (override for isolated tests)
-        type: string
-        default: /srv/dat535/data/silver/kol/runs
       gold_mode:
         description: Incremental adds dates and refreshes affected periods; rebuild recalculates all history
         type: choice
@@ -41,6 +36,7 @@ concurrency:
 
 jobs:
   validate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -71,7 +67,7 @@ jobs:
 
   pipeline:
     needs: validate
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, dat535]
     timeout-minutes: 360
     concurrency:
@@ -109,7 +105,7 @@ jobs:
         env:
           PIPELINE_DATES: ${{ inputs.dates || 'yesterday' }}
           START_LAYER: ${{ inputs.start_layer || 'bronze' }}
-          HISTORY_SILVER_RUNS: ${{ github.ref == 'refs/heads/main' && '/srv/dat535/data/silver/kol/runs' || inputs.history_silver_runs || '/srv/dat535/data/silver/kol/runs' }}
+          HISTORY_SILVER_RUNS: /srv/dat535/data/silver/kol/runs
           GOLD_MODE: ${{ inputs.gold_mode || 'incremental' }}
         run: |
           /home/ubuntu/spark-env/bin/python .github/scripts/run_dev_pipeline.py \
@@ -120,17 +116,6 @@ jobs:
             --run-root "$DAT535_SOURCE_ROOT/prod/runs/gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --start-layer "$START_LAYER" --dates "$PIPELINE_DATES" \
             --gui-python "$DAT535_GUI_PYTHON"
-      - name: Rehearse history publication for branch tests
-        if: github.ref != 'refs/heads/main'
-        env:
-          PIPELINE_RUN_ROOT: ${{ steps.run.outputs.run_root }}
-        run: |
-          mkdir -p "$PIPELINE_RUN_ROOT/publication-check/silver/kol/runs"
-          for attempt in 1 2; do
-            echo "Checking history publication (attempt $attempt/2)"
-            /home/ubuntu/spark-env/bin/python .github/scripts/pipeline_history.py publish \
-              --root "$PIPELINE_RUN_ROOT" --destination "$PIPELINE_RUN_ROOT/publication-check"
-          done
       - name: Save successful daily inputs alongside history
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.deploy_gui)
         env:
