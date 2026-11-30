@@ -5,7 +5,7 @@ on:
     # 07:15 UTC: 08:15 in Oslo in winter, 09:15 in summer.
     - cron: '15 7 * * *'
   push:
-    branches: [ft/further-refactoring-and-cleanup]
+    branches: [dev, ft/further-refactoring-and-cleanup]
     paths:
       - 'src/**'
       - 'tests/**'
@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   validate:
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/ft/further-refactoring-and-cleanup'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -44,7 +45,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || 'ft/further-refactoring-and-cleanup' }}
+          # Schedules originate on the default branch; development runs use dev.
+          # Pushes and manual runs validate the selected branch's exact revision.
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
       - name: Record the validated revision
         id: revision
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -72,7 +75,7 @@ jobs:
 
   pipeline:
     needs: validate
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/ft/further-refactoring-and-cleanup'))
     runs-on: [self-hosted, linux, dat535]
     timeout-minutes: 360
     concurrency:

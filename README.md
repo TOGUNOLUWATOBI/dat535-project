@@ -7,9 +7,9 @@ aimed for and with the **printed timetable** (Entur **NeTEx**), on 53 sampled
 operating days from 2026-01-01 to 2026-11-19.
 
 ```text
-Bronze  ─►  Staging  ─►  Silver  ─►  Gold  ─►  GUI
-raw NeTEx ZIPs     NeTEx XML as      planned and reported     punctuality,      Streamlit
-+ SIRI ET Parquet  entity Parquet    stop calls, reconciled   service, quality  app
+Bronze             ─►  Staging          ─►  Silver                   ─►  Gold              ─►  GUI
+raw NeTEx ZIPs         NeTEx XML as         planned and reported         punctuality,          Streamlit
++ SIRI ET Parquet      entity Parquet       stop calls, reconciled       service, quality      app
 ```
 
 All data lives on the school server under `/srv/dat535/data/`
@@ -27,10 +27,21 @@ src/
     Staging/        NeTEx XML → entity Parquet (stage_netex.py + scripts/)
     Silver/         Calendars, planned and reported stop calls, reconciliation (build_silver.py + scripts/)
     Gold/           Punctuality, service and quality tables (build_gold.py + scripts/)
-tests/test_app.py   Every GUI page renders against the Gold run
-.github/workflows/  gui.yml: test and redeploy the GUI on the server
-docs/               Project definition and report (PDF)
+scripts/performance/  Benchmark and output-comparison tools for Silver and Gold
+.github/workflows/  prod.yml (daily production run), dev.yml (development branch)
+.github/scripts/    run_dev_pipeline.py (runs the layers), pipeline_history.py, smoke_dev_gui.py
+docs/               Project definition and report (PDF + editable .docx), performance reports
 ```
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [Project definition](docs/Project_Definition.pdf) | Two-page plan: outcome, dataset, Bronze/Silver/Gold design, delivery |
+| [Project report](docs/Project_Report.pdf) | Full report: method, evaluation on the 53 sampled days, challenges, lessons learned |
+| [Gold performance report](docs/performance/2026-11-28/REPORT.md) | Single event scan and array percentiles: −30.8% Gold time |
+| [Silver performance report](docs/performance/2026-11-28-silver/REPORT.md) | Broadcast date lookups: −8.4% (1 day) / −23.1% (5 days) Silver time |
+| [`src/notebooks/inspect_gold.ipynb`](src/notebooks/inspect_gold.ipynb) | Walkthrough of the published Gold run with results |
 
 ## Running the layers
 
@@ -40,27 +51,38 @@ and `~/dat535-gui-env` for the GUI (`pip install -r requirements.txt` in each).
 | Layer | Command |
 | --- | --- |
 | Spark cluster | `bash src/infrastructure/setup_spark.sh start` (see `src/infrastructure/README.md`) |
-| Bronze | `python src/pipeline/Bronze/Netex/bronze_entur_netex.py --mode monthly-step --months 1-11`<br>`python src/pipeline/Bronze/SIRI_ET/bronze_entur_siri_et.py --mode monthly-step --months 1-11` |
+| Bronze | `python src/pipeline/Bronze/Netex/bronze_entur_netex.py --mode monthly-step --months 1-11 --until 2026-11-19`<br>`python src/pipeline/Bronze/SIRI_ET/bronze_entur_siri_et.py --mode monthly-step --months 1-11 --until 2026-11-19` |
 | Staging | `bash src/pipeline/Staging/scripts/stage_netex_2026_quarters.sh` |
-| Silver | `bash src/pipeline/Silver/scripts/run_silver_2026.sh <run-id> [dates]` |
+| Silver | `bash src/pipeline/Silver/scripts/run_silver_2026.sh <run-id> [YYYY-MM-DD,YYYY-MM-DD,...]` |
 | Gold | `bash src/pipeline/Gold/scripts/run_gold_2026.sh <run-id>` |
 | GUI | `bash src/app/run_gui.sh --restart` |
 
+**Note:** `run_silver_2026.sh` deletes an existing Silver run with the same
+`<run-id>` before rebuilding it, so use a new run ID unless you mean to replace
+that run. Without dates it builds every staged date.
+
+`monthly-step` takes days 1, 8, 15, 22 and 29 of each month plus the `--until`
+date (default: today); with `--until 2026-11-19` this gives the 53 sampled days.
 Both Bronze downloaders take `--mode single-day --date YYYY-MM-DD` for one day
-and skip dates already verified on disk unless `--force` is given.
+and skip dates already verified on disk unless `--force` is given. SIRI ET reads
+Entur's BigQuery table `realtime_siri_et_last_recorded` and needs Google
+credentials with BigQuery access (`GOOGLE_APPLICATION_CREDENTIALS`, optional
+`GCP_PROJECT_ID`).
 
 ## Gold
 
 `src/pipeline/Gold/` reads the published Silver runs, picks one authoritative
 run per date and writes one immutable run to `gold/kol/runs/<run-id>/`. The
-current run is `gold-kol-53d-2026-v2` (53 of 53 dates, quality gate passed).
+historical walkthrough snapshot is `gold-kol-53d-2026-v2` (53 sampled dates,
+quality gate passed); production can serve a newer cumulative snapshot.
 
 | Table | One row per |
 | --- | --- |
-| `daily_network_punctuality` / `period_network_punctuality` | date, or season/month × mode; × event × baseline |
-| `daily_line_punctuality` / `period_line_punctuality` | the same per line |
-| `daily_stop_punctuality` | date × quay × event × baseline |
-| `daily_line_service` / `period_line_service` | line: scheduled, tracked and cancelled trips |
+| `daily_network_punctuality` | date × event × baseline (every combination, also when nothing was measured) |
+| `period_network_punctuality` | season or month × mode × event × baseline, with the days and weekdays sampled |
+| `daily_line_punctuality` / `period_line_punctuality` | date, or season/month × line × mode × event × baseline |
+| `daily_stop_punctuality` | date × quay × mode × event × baseline |
+| `daily_line_service` / `period_line_service` | date, or season/month × line: scheduled, tracked and cancelled trips |
 | `journey_performance` | date × trip: first-stop and last-stop delay |
 | `daily_data_quality` | date: matching coverage, live-feed availability, exclusion reasons |
 
@@ -73,14 +95,25 @@ walkthrough.
 
 **Known issues in `gold-kol-53d-2026-v2`:**
 
-- Real-time trips are not linked to timetable trips. The trip key uses the
-  dated trip ID when present (`dsj::…::sj::…`), which real-time rows always
-  have and timetable trips never have (`sj::…`). So `journey_performance` has
-  no first/last-stop delays and `scheduled_with_et_journey_count` is 0.
-  Stop-level punctuality is not affected.
-- 2,586 quay-days differ from the timetable by more than an hour (up to 6 h),
-  most likely a date/time matching issue. It drags the *mean* NeTEx delay far
-  below zero; medians and rates are not affected.
+Stop-event counts and rates pass structural gates; those checks do not establish
+every match's correctness. The earlier snapshot was reviewed against five Gold
+defects. Four remain open in the current code:
+
+| Defect | Affected output |
+| --- | --- |
+| Planned and reported trips get different journey keys when a dated ID is present (`dsj::…::sj::…` vs `sj::…`) | `journey_performance` (no first/last-stop delays), `scheduled_with_et_journey_count` is 0, tracked-trip counts in the service tables |
+| Endpoint delays compare NeTEx `passing_time_id` with the SHA-256 `planned_call_id` (separate from the key issue) | First- and last-stop delays in `journey_performance` |
+| An unknown or missing time kind counts as recorded | Recorded-call counts and endpoint status per trip |
+| A journey on two operating dates counts once in a period | `contributing_journey_count` in the period tables (event counts and rates are not affected) |
+
+The date/provider filter-before-projection defect was fixed in `ca9faae` and has
+a passing regression test. That fix does not retroactively rebuild old snapshots.
+
+In addition, 2,586 quay-days differ from the timetable by more than an hour (up
+to 6 h), most likely a date/time matching issue. It drags the *mean* NeTEx delay
+far below zero, and wrong timestamps can also shift medians and punctuality
+categories, so the timetable-baseline (`netex_planned`) figures are provisional
+until they are compared with and without these quay-days.
 
 ## GUI
 
@@ -114,53 +147,42 @@ because each month is only 4–5 sampled days.
 ## Deployment
 
 `.github/workflows/prod.yml` runs daily at **07:15 UTC** and after every push to
-`main`, including merged pull requests, using that exact commit. It replaces the
-GUI-only workflow and
-runs **Bronze NeTEx + SIRI ET → Staging → Silver → Gold → all GUI page checks**
-for **yesterday in Europe/Oslo**. Only the new day's Bronze, Staging and Silver
-are processed; Gold adds missing daily outputs and refreshes only affected
-month/season summaries, retaining the published history. Each
-build writes new outputs under
-`/srv/dat535/data/prod/runs/gh-<run-id>-<attempt>/`, with Gold run ID `prod-gold`.
-After all checks pass, it restarts the production GUI on **8501** against those
-outputs and checks that the port answers. After checks pass, new Bronze files
-and manifest records are added to `/srv/dat535/data/bronze/`, new Silver days
-are registered under `/srv/dat535/data/silver/kol/runs/`, and the cumulative
-Gold run is registered under `/srv/dat535/data/gold/kol/runs/`. Staging outputs
-remain in the dated run directory, recorded in `metadata/production_runs/`.
-Registered Silver and Gold paths link to successful production run directories;
-retain those directories while they are referenced by history or the live GUI.
-Existing dates are retained; reruns reuse existing Silver authority and keep
-the original Bronze files. Failed builds keep their logs and leave the running
-GUI alone.
-Pushes to the development branch validate the production workflow without
-starting a production build or deployment.
+`main` (including merged pull requests), using that exact commit. It runs
+**Bronze NeTEx + SIRI ET → Staging → Silver → Gold → all GUI page checks** for
+**yesterday in Europe/Oslo**.
+
+- Only the selected day's Bronze, Staging and Silver are processed. Incremental
+  Gold calculates missing daily dates and affected month/season summaries,
+  retaining historical results in a complete snapshot (Gold run ID `prod-gold`).
+- Each build writes to `/srv/dat535/data/prod/runs/gh-<run-id>-<attempt>/`.
+- Only after all checks pass:
+  - new Bronze files and manifest records are added to `/srv/dat535/data/bronze/`;
+  - the new Silver day is registered under `/srv/dat535/data/silver/kol/runs/`
+    and the cumulative Gold run under `/srv/dat535/data/gold/kol/runs/`;
+  - the production GUI on **8501** is restarted on the new outputs and the port is checked.
+- Staging outputs stay in the run directory, recorded in `metadata/production_runs/`.
+  Registered Silver and Gold paths link to successful run directories, so keep
+  those directories while history or the live GUI refers to them.
+- Existing dates are kept; reruns reuse the existing Silver run for a date and
+  the original Bronze files. A failed build keeps its logs and leaves the running
+  GUI alone.
+- Production validation and processing are restricted to `main`; manual runs
+  selected on another branch skip both jobs.
 
 Manual runs can select dates and a starting layer. Production deployment is
-allowed only from `main` and must be selected for manual runs. Branch runs can
-test the complete pipeline without changing the live GUI. Development and
-production share a processing concurrency group to avoid competing Spark builds
-on the VM, and use separate checkout and data directories for each run. The
-running GUI keeps its original checkout while the next build is tested. Both workflows keep
-logs and elapsed times as seven-day artifacts. Historical upstream files are
-reused. The current Gold base is recorded in `gold/kol/runs/latest.json` only
-after the pipeline and GUI checks pass. Existing installations without that
-pointer select their broadest gate-passed Gold snapshot; an empty installation
-needs one initial full build. Daily Gold files are hard-linked into the new
-immutable snapshot (copied if filesystems differ), rather than recalculated.
-Affected period percentiles are recomputed from the underlying Silver events;
-daily percentiles are never averaged. A repeat with no missing Gold dates
-reuses the snapshot without starting Spark for Gold.
+allowed only from `main` and must be selected for manual runs. Use the Dev
+workflow to exercise either development branch. Development and
+production share the `dat535-processing` concurrency group, so two Spark builds
+never compete on the VM, and each run has its own checkout and data directory.
+The running GUI keeps its original checkout while the next build is tested.
+Both workflows keep logs and elapsed times as seven-day artifacts.
 
-For a deliberate full Gold recalculation, run **Prod workflow** manually with
-`start_layer: gold`, `gold_mode: rebuild` and `deploy_gui: true` on `main`.
-All authoritative Silver dates are then used. This does not replace historical
-Silver authority; Silver corrections require a separately validated backfill.
-The runner also accepts `--gold-mode rebuild`. Schema/policy changes or changed
-historical Silver authority reject incremental reuse and require that rebuild.
-See [incremental Gold details](docs/incremental-gold.md).
-Gold uses a 1 GB driver heap with 16 MiB scan partitions and four shuffle
-partitions to leave memory for the running GUI and Actions runner.
+Production defaults to `gold_mode: incremental`. Use `gold_mode: rebuild` for an
+explicit historical recalculation when inputs or metric policy change. See
+[incremental Gold](docs/incremental-gold.md) for compatibility and reuse rules.
+Gold uses a 1 GB driver heap, 16 MiB scan partitions and four shuffle partitions
+to leave memory for the running GUI and runner; affected-period work and quality
+checks can still read history.
 
 The `dat535` runner service must be running on the server:
 `sudo systemctl start actions.runner.TOGUNOLUWATOBI-dat535-project.dat535-spark.service`.
@@ -168,16 +190,19 @@ The `dat535` runner service must be running on the server:
 ### Daily development workflow
 
 `.github/workflows/dev.yml` is a separate **Dev workflow** for
-`ft/further-refactoring-and-cleanup`:
+`dev` and `ft/further-refactoring-and-cleanup`:
 
 - Every day at **07:15 UTC** (08:15 Oslo in winter, 09:15 in summer), it runs
   **Bronze NeTEx + SIRI ET → Staging → Silver → Gold → GUI smoke checks**.
+  Scheduled runs check out `dev`.
   The default date is **yesterday in Europe/Oslo**, calculated when the run starts.
 - Branch pushes run syntax, workflow and orchestration checks. They do not
   trigger another cloud download or full Spark build.
 - Manual runs can select `bronze`, `staging`, `silver` or `gold` as the starting
   layer. All downstream layers still run. Supply `yesterday`, comma-separated
   dates, or `manifest` for the existing Bronze manifest's downloaded dates.
+  Select either supported development branch; its exact commit is validated
+  and then processed. Manual Dev runs from other branches skip their jobs.
 - Each execution writes to a fresh
   `/srv/dat535/data/dev/runs/gh-<run-id>-<attempt>/`. Starting below Bronze reads
   the existing published upstream inputs; it does not overwrite them. Silver
@@ -191,9 +216,9 @@ The `dat535` runner service must be running on the server:
   need to be included in the project's disk-retention policy, together with the
   per-run checkout directories on the runner.
 
-GitHub schedules and the manual Run workflow button require the workflow to be
-registered on the **default branch**. Add the workflow there after review; it
-explicitly checks out the development branch, not main's pipeline code. See
+GitHub schedules and the manual Run workflow button require the workflow file to
+be on the **default branch**. The workflow then explicitly checks out the
+development branch, not main's pipeline code. See
 [GitHub's workflow-trigger documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
 The self-hosted `dat535` runner must have the documented Spark/GUI environments,
 Java and Google Application Default Credentials with BigQuery access. Set the
@@ -204,9 +229,9 @@ those credentials. The development workflow uses the existing VM credential file
 able to read the file. Credential contents stay on the VM.
 
 Each development run is an isolated **previous-day snapshot**. Production keeps
-the historical dates and includes the new day in its Gold build. Existing Gold calculations and gates are unchanged,
-including the currently fixed 2026 season windows; extending seasonal analytics
-to December and subsequent years requires a separate Gold-policy update.
+the historical dates and includes the new day in its Gold build. The season
+windows in Gold are fixed to 2026; extending them to December and later years
+needs a change to the Gold policy.
 
 Preview the commands without creating outputs or launching Spark:
 
@@ -217,21 +242,19 @@ python .github/scripts/run_dev_pipeline.py --start-layer staging \
 
 ## Performance
 
-Measured Gold optimisations, before/after timings, output-equivalence checks and
-reproduction commands are recorded in the [performance report](docs/performance/2026-11-28/REPORT.md).
-The study uses fixed Silver inputs and covers one-day and five-date cohorts;
-it does not measure the full 53-date pipeline.
+Two measured optimisations, each with before/after timings, output-equivalence
+checks (all tables compared row by row) and reproduction commands:
 
-## Tests
+| Layer | Change | 1 day (median of 3) | 5 days |
+| --- | --- | --- | --- |
+| Gold | One event scan with `explode`; two array `percentile_approx` aggregations replace five scalar ones | 179.6 s → 124.3 s (−30.8%) | 515.2 s → 371.4 s (−27.9%) |
+| Silver | Broadcast the small date/publication lookups | 96.0 s → 88.0 s (−8.4%) | 270.6 s → 208.2 s (−23.1%) |
 
-```bash
-python -B -m unittest discover -s tests -t . -v
-```
-
-The suite uses temporary fixtures and mocked cloud calls. Install `requirements.txt`
-and Java 17 to run the Spark and Parquet tests. Historical GUI integration tests
-are opt-in. See [tests/README.md](tests/README.md) for commands, coverage and the
-four known Gold regressions currently recorded as expected failures.
+Details: [Gold report](docs/performance/2026-11-28/REPORT.md),
+[Silver report](docs/performance/2026-11-28-silver/REPORT.md),
+[tools](scripts/performance/README.md). The studies use fixed inputs and do not
+measure the full 53-date pipeline. One earlier full 53-date Gold build took
+about 50 minutes (an unbenchmarked observation from the walkthrough notebook).
 
 ## Data licence
 

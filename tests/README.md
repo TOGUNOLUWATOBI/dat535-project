@@ -22,6 +22,11 @@ executor ZIP reader, Silver input provenance and calendar/DST decisions, Gold
 inventory, event projection, punctuality boundaries, endpoint joins and gates,
 plus workflow orchestration and daily history publication.
 
+`test_workflow_branches.py` exercises the actual workflow job guards for pushes,
+manual dispatches and schedules: Prod accepts only `main`; Dev accepts `dev`
+and `ft/further-refactoring-and-cleanup`, with scheduled checkout pinned to `dev`.
+Development pushes validate without running the processing job.
+
 Silver join coverage checks that publication selection uses a broadcast hash
 join with automatic broadcasting disabled, while retaining duplicate source rows
 and rejecting other dates, providers and staging runs. Performance-tool tests

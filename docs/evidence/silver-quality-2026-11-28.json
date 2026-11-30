@@ -1,0 +1,43 @@
+{
+  "operating_date": "2026-11-28",
+  "scope": "One production operating date; separate from the 53-date historical evaluation and the November 19 optimisation cohort.",
+  "source": {
+    "workflow_run": "https://github.com/TOGUNOLUWATOBI/dat535-project/actions/runs/46253422987",
+    "artifact_name": "prod-pipeline-46253422987-1",
+    "artifact_id": 15306564725,
+    "bronze_log_sha256": "bbf82d7fba2ac7337832f66adc0429e5553ba6b5bca80e18d52efbae0c2a3280",
+    "silver_log_sha256": "93df7edc5244d2a49634ab759a72805f25c305121bad999c798570681fd5f6c0"
+  },
+  "silver_started_at_utc": "2026-11-29T10:41:40.007258Z",
+  "silver_completed_at_utc": "2026-11-29T10:42:44.935807Z",
+  "gate_status": "passed",
+  "hard_failures": [],
+  "siri_et_raw_rows": 86252,
+  "siri_et_canonical_rows": 86252,
+  "exact_duplicate_excess_rows_collapsed": 0,
+  "planned_calls": 88636,
+  "reconciled_rows": 94174,
+  "planned_plus_canonical_input_references": 174888,
+  "conflicting_candidate_rows_flagged": 28,
+  "ambiguous_stop_visit_records_flagged": 42,
+  "derivations": {
+    "exact_duplicate_excess_rows_collapsed": "Bronze raw row count minus canonical Silver row count.",
+    "planned_plus_canonical_input_references": "Sum of planned and canonical reported calls. The passed Silver gate verifies each input reference appears exactly once in reconciliation; output rows can hold both a planned and reported reference."
+  },
+  "output_table_rows": {
+    "lines": 320,
+    "routes": 1609,
+    "journey_patterns": 1609,
+    "journey_pattern_stops": 32651,
+    "journeys": 12519,
+    "service_calendar": 406,
+    "journey_service_dates": 12519,
+    "netex_stop_calls": 88636,
+    "siri_et_stop_calls": 86252,
+    "reconciled_stop_calls": 94174
+  },
+  "data_quality_notes": [
+    "ambiguous_stop_visit_records:42",
+    "siri_et_conflicting_candidate_key_rows:28"
+  ]
+}
