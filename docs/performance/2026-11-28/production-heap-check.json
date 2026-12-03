@@ -1,0 +1,161 @@
+{
+  "measurement": {
+    "status": "complete",
+    "revision": "8087479",
+    "gold_code_sha256": "c8649112e06fca5e36f01d35059dbdcd07219bdc34e26360c12559459244c40e",
+    "dates": [
+      "2026-11-19"
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-v",
+      "-o",
+      "/srv/dat535/benchmarks/2026-11-28/production-heap-check/time.txt",
+      "/home/ubuntu/spark-env/bin/spark-submit",
+      "--master",
+      "local[1]",
+      "--driver-memory",
+      "1g",
+      "--conf",
+      "spark.sql.shuffle.partitions=4",
+      "--conf",
+      "spark.sql.autoBroadcastJoinThreshold=-1",
+      "--conf",
+      "spark.sql.inMemoryColumnarStorage.batchSize=1",
+      "--conf",
+      "spark.sql.files.maxPartitionBytes=16777216",
+      "--conf",
+      "spark.sql.adaptive.coalescePartitions.enabled=false",
+      "--conf",
+      "spark.eventLog.enabled=true",
+      "--conf",
+      "spark.eventLog.compress=false",
+      "--conf",
+      "spark.eventLog.rolling.enabled=false",
+      "--conf",
+      "spark.eventLog.dir=file:///srv/dat535/benchmarks/2026-11-28/production-heap-check/spark-events",
+      "/srv/dat535/benchmarks/2026-11-28/production-heap-check/launch_gold.py",
+      "--gold-run-id",
+      "candidate-production-heap",
+      "--dates",
+      "2026-11-19",
+      "--silver-runs-dir",
+      "/srv/dat535/data/silver/kol/runs",
+      "--gold-runs-dir",
+      "/srv/dat535/benchmarks/2026-11-28/production-heap-check/gold-runs",
+      "--shuffle-partitions",
+      "4",
+      "--driver-memory",
+      "1g"
+    ],
+    "platform": "Linux-6.8.0-139-generic-x86_64-with-glibc2.39",
+    "python": "3.11.15",
+    "pyspark": "4.2.0",
+    "started_at_utc": "2026-11-28T16:21:00.696640+00:00",
+    "rss_definition": "Sampled sum of RSS for the benchmark process group; shared pages may count more than once.",
+    "returncode": 0,
+    "elapsed_sec": 125.242,
+    "sampled_peak_process_group_rss_kib": 2105152,
+    "gate_status": "passed",
+    "date_authority": {
+      "2026-11-19": {
+        "source_silver_run_id": "batch-2026-q4b",
+        "publication_id": "KOL:2026-11-19:g1795128750001080:81845574da9f",
+        "silver_manifest_sha256": "1446920bd53afea7f4d6f08f32826682d554661ffe0e3cdfb82a126ef5afb5b0"
+      }
+    },
+    "table_rows": {
+      "journey_performance": 17680,
+      "daily_line_service": 576,
+      "daily_line_punctuality": 1172,
+      "daily_stop_punctuality": 19012,
+      "daily_network_punctuality": 4,
+      "daily_data_quality": 1,
+      "period_line_punctuality": 2344,
+      "period_network_punctuality": 24,
+      "period_line_service": 1152
+    }
+  },
+  "comparison": {
+    "baseline_gate": "passed",
+    "candidate_gate": "passed",
+    "same_input_authorities": true,
+    "same_percentile_policy": true,
+    "normalization": "Only gold_run_id excluded; array/map ordering canonicalized; SHA-256 row multisets.",
+    "tables": {
+      "journey_performance": {
+        "baseline_rows": 17680,
+        "candidate_rows": 17680,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "daily_line_service": {
+        "baseline_rows": 576,
+        "candidate_rows": 576,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "daily_line_punctuality": {
+        "baseline_rows": 1172,
+        "candidate_rows": 1172,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "daily_stop_punctuality": {
+        "baseline_rows": 19012,
+        "candidate_rows": 19012,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "daily_network_punctuality": {
+        "baseline_rows": 4,
+        "candidate_rows": 4,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "daily_data_quality": {
+        "baseline_rows": 1,
+        "candidate_rows": 1,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "period_line_punctuality": {
+        "baseline_rows": 2344,
+        "candidate_rows": 2344,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "period_network_punctuality": {
+        "baseline_rows": 24,
+        "candidate_rows": 24,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      },
+      "period_line_service": {
+        "baseline_rows": 1152,
+        "candidate_rows": 1152,
+        "schema_equal": true,
+        "baseline_only_rows": 0,
+        "candidate_only_rows": 0,
+        "equal": true
+      }
+    },
+    "equal": true
+  }
+}
